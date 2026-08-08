@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-24 09:18+0200\n"
-"PO-Revision-Date: 2026-03-06 07:09+0000\n"
+"PO-Revision-Date: 2026-08-09 14:51+0000\n"
 "Last-Translator: Arif Budiman <arifpedia@gmail.com>\n"
 "Language-Team: Indonesian <https://hosted.weblate.org/projects/zim/develop/"
 "id/>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 5.17-dev\n"
+"X-Generator: Weblate 2026.9.dev0\n"
 
 #. Error message when external application could not be found, %s is the command
 #: zim/applications.py:133
@@ -582,7 +582,7 @@ msgstr "Tampilkan pengaturan di dekorasi jendela"
 #. Option in the preferences dialog
 #: zim/gui/mainwindow.py:73
 msgid "Remember window placement"
-msgstr ""
+msgstr "Ingat penempatan jendela"
 
 #. Option in the preferences dialog - %s will map to either <Control><Space> or <Command><Space> key binding
 #: zim/gui/mainwindow.py:75
@@ -786,23 +786,19 @@ msgstr "Folder"
 
 #. choice field in 'Add Notebook' dialog
 #: zim/gui/notebookdialog.py:439
-#, fuzzy
-#| msgid "Default text"
 msgid "Default file format"
-msgstr "Teks default"
+msgstr "Format file default"
 
 #. choice field in 'Add Notebook' dialog
 #: zim/gui/notebookdialog.py:439
 msgid "Experimental"
-msgstr ""
+msgstr "Eksperimental"
 
 #. choice field in 'Add Notebook' dialog | 
 #. label for properties dialog
 #: zim/gui/notebookdialog.py:440 zim/gui/propertiesdialog.py:28
-#, fuzzy
-#| msgid "Page Template"
 msgid "Page template"
-msgstr "Templat Halaman"
+msgstr "Templat halaman"
 
 #. help text in the 'Add Notebook' dialog
 #: zim/gui/notebookdialog.py:448
@@ -1433,10 +1429,8 @@ msgstr "Tautan ke"
 
 #. Input in 'edit image' dialog
 #: zim/gui/pageview/dialogs.py:387
-#, fuzzy
-#| msgid "Default text"
 msgid "Alternate text"
-msgstr "Teks default"
+msgstr "Teks alternatif"
 
 #. Input in 'edit image' dialog
 #: zim/gui/pageview/dialogs.py:388
@@ -1903,10 +1897,8 @@ msgstr "_Batasi pencarian pada halaman saat ini dan sub-halaman"
 
 #. checkbox option in search dialog
 #: zim/gui/searchdialog.py:60
-#, fuzzy
-#| msgid "Match _case"
 msgid "Match c_ase"
-msgstr "_Cocokkan huruf"
+msgstr "Cocokkan _huruf besar/kecil"
 
 #. placeholder label when search has started
 #: zim/gui/searchdialog.py:73
@@ -2198,7 +2190,7 @@ msgstr "Impor Halaman"
 #. File filter for all supported import formats (.txt, .md)
 #: zim/gui/uiactions.py:528
 msgid "All Supported Formats"
-msgstr ""
+msgstr "Semua Format yang Didukung"
 
 #. File filter for '*.txt'
 #: zim/gui/uiactions.py:535
@@ -2208,7 +2200,7 @@ msgstr "Berkas Teks"
 #. File filter for '*.md'
 #: zim/gui/uiactions.py:536
 msgid "Markdown Files (.md)"
-msgstr ""
+msgstr "File Markdown (.md)"
 
 #. Dialog title of file save dialog
 #: zim/gui/uiactions.py:559
@@ -3389,10 +3381,8 @@ msgstr "Gunakan tip alat (tooltips)"
 
 #. preferences option
 #: zim/plugins/pageindex/__init__.py:73 zim/plugins/tags.py:57
-#, fuzzy
-#| msgid "_Sort lines"
 msgid "Show tree lines"
-msgstr "Urutkan bari_s"
+msgstr "Tampilkan garis pohon"
 
 #. menu item
 #: zim/plugins/pageindex/__init__.py:132
@@ -3535,10 +3525,8 @@ msgstr "Judul"
 
 #. checkbox; open page.
 #: zim/plugins/quicknote.py:245
-#, fuzzy
-#| msgid "Open _Page"
 msgid "Open _page"
-msgstr "Buka _Halaman"
+msgstr "Buka _halaman"
 
 #. confirm closing quick note dialog
 #: zim/plugins/quicknote.py:355
@@ -4447,7 +4435,7 @@ msgstr "Jarak waktu simpan otomatis dalam menit"
 #. Label for notebook properties
 #: zim/plugins/versioncontrol/__init__.py:73
 msgid "Override global preferences"
-msgstr ""
+msgstr "Override preferensi global"
 
 #. default version comment for auto-saved versions
 #: zim/plugins/versioncontrol/__init__.py:220
