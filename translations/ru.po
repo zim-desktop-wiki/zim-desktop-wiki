@@ -9,7 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-24 09:18+0200\n"
 "PO-Revision-Date: 2026-09-23 07:51+0000\n"
-"Last-Translator: Chraaz <m.n.tarasov@gmail.com>\n"
+"Last-Translator: Michael Krekin <mckryak@rambler.ru>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/zim/develop/ru/>"
 "\n"
 "Language: ru\n"
@@ -865,10 +865,8 @@ msgstr "Автоматически делать ссылками идентиф�
 
 #. option in preferences dialog
 #: zim/gui/pageview/__init__.py:100
-#, fuzzy
-#| msgid "Automatically turn file paths into links"
 msgid "Automatically turn interwiki names into links"
-msgstr "Автоматически делать ссылками имена вики-проектов"
+msgstr "Автоматически делать ссылками имена страниц вики"
 
 #. option in preferences dialog
 #: zim/gui/pageview/__init__.py:103
@@ -1084,7 +1082,7 @@ msgstr "Копировать _ссылку"
 #. context menu item
 #: zim/gui/pageview/__init__.py:1498
 msgid "Cut Lin_k"
-msgstr "Удалить ссылку"
+msgstr "Вырезать ссылку"
 
 #. context menu item
 #: zim/gui/pageview/__init__.py:1511
@@ -1914,15 +1912,13 @@ msgstr "Учитывать регистр"
 
 #. placeholder label when search has started
 #: zim/gui/searchdialog.py:73
-#, fuzzy
-#| msgid "_Search..."
 msgid "Searching ..."
-msgstr "_Найти..."
+msgstr "Поиск..."
 
 #. placeholder label when search has no results
 #: zim/gui/searchdialog.py:74
 msgid "No results"
-msgstr ""
+msgstr "Не найдено"
 
 #. Column header search dialog
 #: zim/gui/searchdialog.py:190
