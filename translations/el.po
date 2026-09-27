@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: zim\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-24 09:18+0200\n"
-"PO-Revision-Date: 2026-06-14 16:01+0000\n"
+"PO-Revision-Date: 2026-09-27 18:30+0000\n"
 "Last-Translator: Theodoros Asimakopoulos <theoasima@gmail.com>\n"
 "Language-Team: Greek <https://hosted.weblate.org/projects/zim/develop/el/>\n"
 "Language: el\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.7.dev0\n"
+"X-Generator: Weblate 2026.10.dev0\n"
 "X-Launchpad-Export-Date: 2020-01-01 13:41+0000\n"
 
 #. Error message when external application could not be found, %s is the command
@@ -110,7 +110,7 @@ msgstr "Δημιουργία φακέλου;"
 
 #. Text in a question dialog for creating a folder, %s will be the folder base name
 #: zim/gui/applications.py:596
-#, fuzzy, python-format
+#, python-format
 msgid ""
 "The folder \"%s\" does not yet exist.\n"
 "Do you want to create it now?"
