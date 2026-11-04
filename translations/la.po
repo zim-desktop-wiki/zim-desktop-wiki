@@ -8,26 +8,28 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-24 09:18+0200\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"PO-Revision-Date: 2026-11-04 11:51+0000\n"
+"Last-Translator: Richard Neville <ricardus@users.noreply.hosted.weblate.org>"
+"\n"
+"Language-Team: Latin <https://hosted.weblate.org/projects/zim/develop/la/>\n"
 "Language: la\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2026.11.1.dev0\n"
 
 #. Error message when external application could not be found, %s is the command
 #: zim/applications.py:133
 #, python-format
 msgid "Cound not find application: %s"
-msgstr ""
+msgstr "Applicātiō invenīrī nōn potuit:%s"
 
 #. Error message when external application failed, %s is the command
 #: zim/applications.py:150
 #, python-format
 msgid "Failed to run application: %s"
-msgstr ""
+msgstr "Applicātiōnem exsequi nōn potuit:%s"
 
 #. Error message when external application failed, %(cmd)s is the command, %(code)i the exit code
 #: zim/applications.py:153
@@ -36,58 +38,60 @@ msgid ""
 "%(cmd)s\n"
 "returned non-zero exit status %(code)i"
 msgstr ""
+"%(cmd)s\n"
+"Prōgramma cōdicem exitūs nōn nūllum reddidit %(code)i"
 
 #. error when application failed to start
 #: zim/applications.py:436
 #, python-format
 msgid "Failed running: %s"
-msgstr ""
+msgstr "Exsecūtiō dēfēcit: %s"
 
 #. label for default webbrowser | 
 #. label for default application
 #: zim/applications.py:457 zim/applications.py:500 zim/gui/applications.py:1170
 msgid "Default"
-msgstr ""
+msgstr "Praedēsignātus"
 
 #. Translate to "calendar:week_start:0" if you want Sunday to be the first day of the week or to "calendar:week_start:1" if you want Monday to be the first day of the week
 #: zim/datetimetz.py:102
 msgid "calendar:week_start:0"
-msgstr ""
+msgstr "calendārium:Initium_septimānae:0"
 
 #. generic error dialog
 #: zim/errors.py:46
 msgid "Looks like you found a bug"
-msgstr ""
+msgstr "Vidētur tē mendum invēnisse"
 
 #. message for FileUnicodeError (%s is the file name)
 #: zim/fs.py:275 zim/newfs/base.py:67
 #, python-format
 msgid "Could not read: %s"
-msgstr ""
+msgstr "legī nōn potuit:%s"
 
 #. message for FileUnicodeError
 #: zim/fs.py:277 zim/newfs/base.py:69
 msgid "This usually means the file contains invalid characters"
-msgstr ""
+msgstr "Hoc plērumque significat fasciculum charactērēs invalidōs continēre"
 
 #. label for detailed error | 
 #. section for version details in "save version" dialog
 #: zim/fs.py:279 zim/newfs/base.py:71
 #: zim/plugins/versioncontrol/__init__.py:791
 msgid "Details"
-msgstr ""
+msgstr "Singula"
 
 #. Error message
 #: zim/fs.py:1171
 #, python-format
 msgid "File is not writable: %s"
-msgstr ""
+msgstr "Fasciculus scrībī nōn potest:%s"
 
 #. error message
 #: zim/fs.py:1243
 #, python-format
 msgid "File changed on disk: %s"
-msgstr ""
+msgstr "Fasciculus in discō mūtātus est:%s"
 
 #. option in preferences dialog
 #: zim/gui/applications.py:45
@@ -95,11 +99,13 @@ msgid ""
 "Create missing directories automatically\n"
 "(If disabled you will be prompted)"
 msgstr ""
+"Directōria quae dēsunt automāticē creāre \n"
+"(Sī haec optiō nōn ēlecta est, rogāberis.)"
 
 #. Heading in a question dialog for creating a folder
 #: zim/gui/applications.py:594
 msgid "Create folder?"
-msgstr ""
+msgstr "Directōriumne creāre?"
 
 #. Text in a question dialog for creating a folder, %s will be the folder base name
 #: zim/gui/applications.py:596
@@ -108,18 +114,20 @@ msgid ""
 "The folder \"%s\" does not yet exist.\n"
 "Do you want to create it now?"
 msgstr ""
+"Directōrium \"%s\" nōndum exstat. \n"
+"Vīsne id nunc creāre?"
 
 #. error when external application fails
 #: zim/gui/applications.py:663 zim/gui/applications.py:737
 #, python-format
 msgid "Could not open: %s"
-msgstr ""
+msgstr "Aperīrī nōn potuit: %s"
 
 #. main text for dialog for editing external files
 #: zim/gui/applications.py:728
 #, python-format
 msgid "Editing file: %s"
-msgstr ""
+msgstr "Fasciculum ēmendāns:%s"
 
 #. description for dialog for editing external files
 #: zim/gui/applications.py:730
@@ -127,34 +135,37 @@ msgid ""
 "You are editing a file in an external application. You can close this dialog "
 "when you are done"
 msgstr ""
+"Fasciculum in applicātiōne externā ēmendās. Cum opus perfēceris, hunc "
+"dialogum claudere potes"
 
 #. Error message when external application could not be run in terminal, %s is the command
 #: zim/gui/applications.py:826
 #, python-format
 msgid "Cound not find terminal emulator to run application: %s"
 msgstr ""
+"Aemulātor terminālis ad applicātiōnem exsequendam invenīrī nōn potuit:%s"
 
 #. label to customize 'open with' menu
 #: zim/gui/applications.py:1080
 msgid "Customize..."
-msgstr ""
+msgstr "Aptā..."
 
 #. message when no applications in "Open With" menu
 #: zim/gui/applications.py:1106
 msgid "No Applications Found"
-msgstr ""
+msgstr "Nūllae applicātiōnēs inventae sunt"
 
 #. menu item to open a file with an application, %s is the app name
 #: zim/gui/applications.py:1136
 #, python-format
 msgid "Open with \"%s\""
-msgstr ""
+msgstr "Aperī per \"%s\""
 
 #. Text in the 'custom command' dialog, "%s" will be URL scheme like "http://" or "ssh://"
 #: zim/gui/applications.py:1145
 #, python-format
 msgid "Configure an application to open \"%s\" links"
-msgstr ""
+msgstr "Aptā applicātiōnem ut nexūs generis \"%s\" aperiat"
 
 #. Text in the 'custom command' dialog, "%s" will be mimetype like "text/plain"
 #: zim/gui/applications.py:1148
@@ -163,22 +174,24 @@ msgid ""
 "Configure an application to open files\n"
 "of type \"%s\""
 msgstr ""
+"Aptā applicātiōnem ut fasciculōs \n"
+"generis \"%s\" aperiat"
 
 #. Dialog title
 #: zim/gui/applications.py:1160
 msgid "Configure Applications"
-msgstr ""
+msgstr "Aptā applicātiōnēs"
 
 #. Button for adding a new application to the 'open with' menu | 
 #. Dialog title
 #: zim/gui/applications.py:1174 zim/gui/applications.py:1282
 msgid "Add Application"
-msgstr ""
+msgstr "Adde applicātiōnem"
 
 #. Label for default application handler
 #: zim/gui/applications.py:1222
 msgid "System Default"
-msgstr ""
+msgstr "Praedēfīnītum systēmatis"
 
 #. Field in 'custom command' dialog | 
 #. Input in "Edit Custom Tool" dialog | 
@@ -195,29 +208,29 @@ msgstr ""
 #: zim/gui/templateeditordialog.py:159 zim/gui/uiactions.py:605
 #: zim/plugins/attachmentbrowser/filebrowser.py:441
 msgid "Name"
-msgstr ""
+msgstr "Nōmen"
 
 #. Field in 'custom command' dialog | 
 #. Input in "Edit Custom Tool" dialog
 #: zim/gui/applications.py:1287 zim/gui/customtools.py:676
 msgid "Command"
-msgstr ""
+msgstr "Mandātum"
 
 #. Field in 'custom command' dialog
 #: zim/gui/applications.py:1288
 msgid "Make default application"
-msgstr ""
+msgstr "Fac applicātiōnem praedēfīnītam"
 
 #. Error message for new commands in "open with" dialog
 #: zim/gui/applications.py:1305
 #, python-format
 msgid "Could not find executable \"%s\""
-msgstr ""
+msgstr "Fasciculus exsequibilis \"%s\" invenīrī nōn potuit"
 
 #. Dialog title
 #: zim/gui/customtools.py:533
 msgid "Custom Tools"
-msgstr ""
+msgstr "Instrūmenta propria"
 
 #. help text in "Custom Tools" dialog
 #: zim/gui/customtools.py:538
@@ -225,28 +238,30 @@ msgid ""
 "You can configure custom tools that will appear\n"
 "in the tool menu and in the tool bar or context menus."
 msgstr ""
+"Instrūmenta propria aptāre potes, ut in indice instrūmentōrum et \n"
+"in līneā instrūmentōrum vel in indicibus contextuālibus appāreant."
 
 #. Dialog title
 #: zim/gui/customtools.py:654
 msgid "Edit Custom Tool"
-msgstr ""
+msgstr "Ēmendā instrūmentum proprium"
 
 #. Input in "Edit Custom Tool" dialog | 
 #. Heading in plugins tab of preferences dialog
 #: zim/gui/customtools.py:675 zim/gui/preferencesdialog.py:348
 msgid "Description"
-msgstr ""
+msgstr "Dēscrīptiō"
 
 #. Input in "Edit Custom Tool" dialog | 
 #. label for properties dialog
 #: zim/gui/customtools.py:690 zim/gui/propertiesdialog.py:23
 msgid "Icon"
-msgstr ""
+msgstr "Īcōn"
 
 #. Input in "Edit Custom Tool" dialog
 #: zim/gui/customtools.py:699
 msgid "Command does not modify data"
-msgstr ""
+msgstr "Mandātum data nōn mūtat"
 
 #. Input in "Edit Custom Tool" dialog
 #: zim/gui/customtools.py:700
