@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-24 09:18+0200\n"
-"PO-Revision-Date: 2026-11-04 11:51+0000\n"
+"PO-Revision-Date: 2026-11-05 19:51+0000\n"
 "Last-Translator: Richard Neville <ricardus@users.noreply.hosted.weblate.org>"
 "\n"
 "Language-Team: Latin <https://hosted.weblate.org/projects/zim/develop/la/>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.11.1.dev0\n"
+"X-Generator: Weblate 2026.11.2.dev0\n"
 
 #. Error message when external application could not be found, %s is the command
 #: zim/applications.py:133
@@ -266,12 +266,12 @@ msgstr "Mandātum data nōn mūtat"
 #. Input in "Edit Custom Tool" dialog
 #: zim/gui/customtools.py:700
 msgid "Output should replace current selection"
-msgstr ""
+msgstr "Effectus sēlēctiōnem praesentem substituat"
 
 #. Input in "Edit Custom Tool" dialog
 #: zim/gui/customtools.py:701
 msgid "Show in the toolbar"
-msgstr ""
+msgstr "In lineā instrūmentōrum ostendātur"
 
 #. Short help text in "Edit Custom Tool" dialog. The "%" is literal - please include the html formatting
 #: zim/gui/customtools.py:709
@@ -289,22 +289,34 @@ msgid ""
 "<b>%T</b> the selected text including wiki formatting\n"
 "</tt>\n"
 msgstr ""
+"Parametra quae sequuntur in mandātō \n"
+"tempore exsecūtiōnis substituentur::\n"
+"<tt>\n"
+"<b>%f</b> Fōns pāginae tamquam fasciculus temporārius\n"
+"<b>%d</b> Directōrium adiūnctōrum pāginae praesentis\n"
+"<b>%s</b> Fasciculus vērus fōntis pāginae (sī quis exstat)\n"
+"<b>%p</b> Nōmen pāginae\n"
+"<b>%n</b> Locus commentāriī (fasciculus aut directorium)\n"
+"<b>%D</b> Fasciculus vērus fōntis pāginae (sī quis exstat)\n"
+"<b>%t</b> Textus sēlēctus vel verbum sub cursōre\n"
+"<b>%T</b> Textus sēlēctus cum formātū wiki\n"
+"</tt>\n"
 
 #. dialog title
 #: zim/gui/exportdialog.py:32
 msgid "Export"
-msgstr ""
+msgstr "Exportātiō"
 
 #. Title for progressbar window
 #: zim/gui/exportdialog.py:55
 msgid "Exporting notebook"
-msgstr ""
+msgstr "Commentārius exportātur"
 
 #. message heading
 #: zim/gui/exportdialog.py:140
 #, python-format
 msgid "Folder exists: %s"
-msgstr ""
+msgstr "Directorium exstat: %s"
 
 #. detailed message, answers are Yes and No
 #: zim/gui/exportdialog.py:141
@@ -312,11 +324,13 @@ msgid ""
 "Folder already exists and has content, exporting to this folder may "
 "overwrite existing files. Do you want to continue?"
 msgstr ""
+"Directorium iam exstat nec vacuum est. Sī in hoc directorium exportās, "
+"fasciculī iam exstantēs suprāscrībī possunt. Vīsne pergere?"
 
 #. message heading
 #: zim/gui/exportdialog.py:154
 msgid "File exists"
-msgstr ""
+msgstr "Fasciculus exstat"
 
 #. detailed message, answers are Yes and No
 #: zim/gui/exportdialog.py:155
@@ -324,22 +338,24 @@ msgid ""
 "This file already exists.\n"
 "Do you want to overwrite it?"
 msgstr ""
+"Hic fasciculus iam exstat.\n"
+"Vīsne eum suprāscrībere?"
 
 #. title of step in export dialog
 #: zim/gui/exportdialog.py:166
 msgid "Select the pages to export"
-msgstr ""
+msgstr "Sēlige pāginās exportandās"
 
 #. Option in export dialog to export complete notebook | 
 #. Option in versions dialog to show version for complete notebook
 #: zim/gui/exportdialog.py:172 zim/plugins/versioncontrol/__init__.py:839
 msgid "Complete _notebook"
-msgstr ""
+msgstr "Tōtus_commentārius"
 
 #. Option in export dialog to export selection
 #: zim/gui/exportdialog.py:177
 msgid "Single _page"
-msgstr ""
+msgstr "Ūna_pāgina"
 
 #. Input field in export dialog | 
 #. label in word count dialog | 
@@ -354,102 +370,102 @@ msgstr ""
 #: zim/plugins/quicknote.py:241 zim/plugins/tasklist/gui.py:748
 #: zim/plugins/tasklist/gui.py:1032 zim/plugins/tasklist/gui.py:1285
 msgid "Page"
-msgstr ""
+msgstr "Pāgina"
 
 #. Input field in export dialog
 #: zim/gui/exportdialog.py:181
 msgid "Include subpages"
-msgstr ""
+msgstr "Inclūdere subpāginās"
 
 #. title of step in export dialog
 #: zim/gui/exportdialog.py:208
 msgid "Select the export format"
-msgstr ""
+msgstr "Sēlige formātum exportātiōnis"
 
 #. Option in drop down menu to specify another file
 #: zim/gui/exportdialog.py:210
 msgid "Other..."
-msgstr ""
+msgstr "Alius…"
 
 #. Input label in the export dialog | 
 #. label in "insert date" dialog
 #: zim/gui/exportdialog.py:221 zim/gui/pageview/dialogs.py:64
 msgid "Format"
-msgstr ""
+msgstr "Fōrma"
 
 #. Input label in the export dialog | 
 #. Field in web server gui for webpage template
 #: zim/gui/exportdialog.py:222 zim/gui/server.py:106
 msgid "Template"
-msgstr ""
+msgstr "Exemplar"
 
 #. radio option in export dialog
 #: zim/gui/exportdialog.py:225
 msgid "Link files under document root with full file path"
-msgstr ""
+msgstr "Nexūs ad fasciculōs sub rādīce documentī sitōs per viās integrās creāre"
 
 #. radio option in export dialog
 #: zim/gui/exportdialog.py:226
 msgid "Map document root to URL"
-msgstr ""
+msgstr "Rādīcī documentī URL attribuere"
 
 #. label for button with URL
 #: zim/gui/exportdialog.py:235 zim/gui/templateeditordialog.py:70
 msgid "Get more templates online"
-msgstr ""
+msgstr "Plūra exemplāria ex interrētī obtinē"
 
 #. title of step in export dialog
 #: zim/gui/exportdialog.py:307
 msgid "Select the output file or folder"
-msgstr ""
+msgstr "Sēlige fasciculum vel directorium exportātiōnis"
 
 #. Label for option in export dialog
 #: zim/gui/exportdialog.py:313
 msgid "Export each page to a separate file"
-msgstr ""
+msgstr "Singulās pāginās in singulōs fasciculōs exportā"
 
 #. Label for option in export dialog
 #: zim/gui/exportdialog.py:315
 msgid "Export all pages to a single file"
-msgstr ""
+msgstr "Exportā omnēs pāginās in ūnum fasciculum"
 
 #. Label for folder selection in export dialog
 #: zim/gui/exportdialog.py:318
 msgid "Output folder"
-msgstr ""
+msgstr "Directorium exportātiōnis"
 
 #. Label for setting a name for the index of exported pages
 #: zim/gui/exportdialog.py:320
 msgid "Index page"
-msgstr ""
+msgstr "Pāgina indicis"
 
 #. Label for file selection in export dialog
 #: zim/gui/exportdialog.py:323
 msgid "Output file"
-msgstr ""
+msgstr "Fasciculus exportātiōnis"
 
 #. label in export dialog
 #: zim/gui/exportdialog.py:412
 #, python-format
 msgid "%(n_error)i errors and %(n_warning)i warnings occurred, see log"
-msgstr ""
+msgstr "Accidērunt %(n_error)i errōrēs et %(n_warning)i monita, ācta vidē"
 
 #. label in export dialog
 #: zim/gui/exportdialog.py:415
 #, python-format
 msgid "%i errors occurred, see log"
-msgstr ""
+msgstr "Accidērunt %i errōrēs, ācta vidē"
 
 #. label in export dialog
 #: zim/gui/exportdialog.py:418
 #, python-format
 msgid "%i warnings occurred, see log"
-msgstr ""
+msgstr "Accidērunt %i monitos, ācta vidē"
 
 #. label in export dialog
 #: zim/gui/exportdialog.py:423
 msgid "Export completed"
-msgstr ""
+msgstr "Exportātiō cōnfecta est"
 
 #. button in export dialog | 
 #. button in e.g. equation editor dialog
