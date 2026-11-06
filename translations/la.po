@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-24 09:18+0200\n"
-"PO-Revision-Date: 2026-11-05 19:51+0000\n"
+"PO-Revision-Date: 2026-11-06 06:27+0000\n"
 "Last-Translator: Richard Neville <ricardus@users.noreply.hosted.weblate.org>"
 "\n"
 "Language-Team: Latin <https://hosted.weblate.org/projects/zim/develop/la/>\n"
@@ -471,59 +471,59 @@ msgstr "Exportātiō cōnfecta est"
 #. button in e.g. equation editor dialog
 #: zim/gui/exportdialog.py:426 zim/plugins/base/imagegenerator.py:449
 msgid "View _Log"
-msgstr ""
+msgstr "_Vidē ācta"
 
 #. Label for object manager
 #: zim/gui/insertedobjects.py:276
 #, python-format
 msgid "No plugin available to display objects of type: %s"
-msgstr ""
+msgstr "Nūllum additāmentum adest quod obiecta generis %s ostendere possit"
 
 #. Label for object manager - "%s" is the plugin name
 #: zim/gui/insertedobjects.py:284
 #, python-format
 msgid "Plugin \"%s\" is required to display this object"
-msgstr ""
+msgstr "Additāmentum \"%s\" requīritur ut hoc obiectum ostendātur"
 
 #. Label for object manager
 #: zim/gui/insertedobjects.py:288
 msgid "Enable plugin"
-msgstr ""
+msgstr "Āctīvā additāmentum"
 
 #. label for inserted object
 #: zim/gui/insertedobjects.py:321
 msgid "Unkown Object"
-msgstr ""
+msgstr "Obiectum ignōtum"
 
 #. label for inserted object
 #: zim/gui/insertedobjects.py:362
 msgid "Unkown Image type"
-msgstr ""
+msgstr "Genus imāginis ignōtum"
 
 #. Menu title
 #: zim/gui/mainwindow.py:49
 msgid "_File"
-msgstr ""
+msgstr "_Fasciculus"
 
 #. Menu title | 
 #. Button label
 #: zim/gui/mainwindow.py:50 zim/gui/pageview/dialogs.py:85
 #: zim/gui/templateeditordialog.py:49 zim/plugins/insertsymbol.py:155
 msgid "_Edit"
-msgstr ""
+msgstr "Ē_mendā"
 
 #. Menu title | 
 #. button label
 #: zim/gui/mainwindow.py:51 zim/gui/templateeditordialog.py:43
 msgid "_View"
-msgstr ""
+msgstr "A_spectus"
 
 #. Menu title | 
 #. Button label
 #: zim/gui/mainwindow.py:52 zim/gui/pageview/dialogs.py:35
 #: zim/plugins/insertsymbol.py:131
 msgid "_Insert"
-msgstr ""
+msgstr "I_nsertiō"
 
 #. Menu title | 
 #. input label | 
@@ -531,49 +531,49 @@ msgstr ""
 #: zim/gui/mainwindow.py:53 zim/gui/searchdialog.py:40
 #: zim/plugins/tasklist/gui.py:555
 msgid "_Search"
-msgstr ""
+msgstr "_Quaere"
 
 #. Menu title
 #: zim/gui/mainwindow.py:54
 msgid "For_mat"
-msgstr ""
+msgstr "For_mātiō"
 
 #. Menu title
 #: zim/gui/mainwindow.py:55
 msgid "_Tools"
-msgstr ""
+msgstr "I_nstrūmenta"
 
 #. Menu title
 #: zim/gui/mainwindow.py:56
 msgid "_Go"
-msgstr ""
+msgstr "_Vāde"
 
 #. Menu title | 
 #. Button label
 #: zim/gui/mainwindow.py:57 zim/gui/widgets.py:3079
 msgid "_Help"
-msgstr ""
+msgstr "Au_xilium"
 
 #. Menu title
 #: zim/gui/mainwindow.py:58
 msgid "_Checkbox"
-msgstr ""
+msgstr "_Quadrātulum"
 
 #. option for preferences dialog
 #: zim/gui/mainwindow.py:68
 msgid "Prefer dark theme"
-msgstr ""
+msgstr "Thema obscūrum praeferre"
 
 #. info text for preferences dialog
 #: zim/gui/mainwindow.py:69
 msgid "This option requires a Gtk theme supporting a dark variant"
-msgstr ""
+msgstr "Haec optiō thema Gtk requīrit quod formam obscūram sustinet"
 
 #. info text for preferences dialog | 
 #. option for preferences dialog
 #: zim/gui/mainwindow.py:70 zim/gui/mainwindow.py:71
 msgid "This option requires restart of the application"
-msgstr ""
+msgstr "Haec optiō reīnītiātiōnem applicātiōnis requīrit"
 
 #. option for preferences dialog
 #: zim/gui/mainwindow.py:71
