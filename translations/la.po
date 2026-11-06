@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-24 09:18+0200\n"
-"PO-Revision-Date: 2026-11-06 06:27+0000\n"
+"PO-Revision-Date: 2026-11-07 07:51+0000\n"
 "Last-Translator: Richard Neville <ricardus@users.noreply.hosted.weblate.org>"
 "\n"
 "Language-Team: Latin <https://hosted.weblate.org/projects/zim/develop/la/>\n"
@@ -578,12 +578,12 @@ msgstr "Haec optiō reīnītiātiōnem applicātiōnis requīrit"
 #. option for preferences dialog
 #: zim/gui/mainwindow.py:71
 msgid "Show controls in the window decoration"
-msgstr ""
+msgstr "Ostende elementa moderātiōnis in ornātū fenestrae"
 
 #. Option in the preferences dialog
 #: zim/gui/mainwindow.py:73
 msgid "Remember window placement"
-msgstr ""
+msgstr "Mementō sitūs fenestrae"
 
 #. Option in the preferences dialog - %s will map to either <Control><Space> or <Command><Space> key binding
 #: zim/gui/mainwindow.py:75
@@ -594,7 +594,7 @@ msgstr ""
 #. Option in the preferences dialog
 #: zim/gui/mainwindow.py:79
 msgid "Always use last cursor position when opening a page"
-msgstr ""
+msgstr "Cum pāgina aperītur, semper ultimō cursōris sitū ūtī"
 
 #. button label for fullscreen window header
 #: zim/gui/mainwindow.py:154 zim/gui/mainwindow.py:283
