@@ -2009,6 +2009,17 @@ Foo 123
 
 		# tag_styles
 
+	def testPageLinkUsesLinkStyleFromOlderStyleConfig(self):
+		# A style.conf from before "page-link" was added only has "[Tag link]"
+		ConfigManager.get_config_file('style.conf').write('[Tag link]\nforeground = yellow\n')
+		self.addCleanup(setattr, TextBuffer, 'tag_styles', TextBuffer.tag_styles)
+		TextBuffer.tag_styles = {k: v.copy() for k, v in TextBuffer.tag_styles.items()}
+
+		pageview = setUpPageView(self.setUpNotebook(), '[[Foo]]\n')
+		buffer = pageview.textview.get_buffer()
+		tag = buffer.get_link_tag(buffer.get_iter_at_offset(1))
+		self.assertEqual(tag.props.foreground_rgba.to_string(), 'rgb(255,255,0)')
+
 
 def press(widget, sequence):
 	logger.debug('PRESS %s', sequence)
