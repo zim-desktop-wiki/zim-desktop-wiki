@@ -841,6 +841,9 @@ class PageView(GSignalEmitterMixin, Gtk.VBox):
 				logger.exception('Exception while parsing tag: %s:', tag)
 			else:
 				TextBuffer.tag_styles[tag].update(attrib)
+				if tag == LINK and 'Tag page-link' not in self.text_style:
+					# style.conf from before page links had their own style
+					TextBuffer.tag_styles[PAGE_LINK].update(attrib)
 
 	def _connect_focus_event(self):
 		# Connect to parent window here in a HACK to ensure
