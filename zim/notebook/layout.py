@@ -76,7 +76,7 @@ class NotebookLayout(object):
 	pass
 
 
-_markdown_start_re = re.compile('^---\s*\nWiki-Format:\s+["\']?zim|^---\nCreation-Date:.*\n---\n\n', re.I)
+_markdown_start_re = re.compile(r'^---\s*\nWiki-Format:\s+["\']?zim|^---\nCreation-Date:.*\n---\n\n', re.I)
 	# First part is checking for YAML header Wiki-Format starting with "zim"
 	# Second part is rather specific to match singular Creation-Date header
 	# and error in closing of YAML block ("---" instead of "...") which
