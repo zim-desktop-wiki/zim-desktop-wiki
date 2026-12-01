@@ -119,7 +119,7 @@ blockquote_line_re = re.compile(r'^((?:>[ \t]?)+)(.*\n?)')
 def _parse_link_href_and_title(href: str) -> tuple[bool, str, str, int]:
 	# Strip href string to get valid parenthesis and title
 	orig_href = href
-	if m := re.match('^<(.*?)>(\s+(.+))?$', href.strip()):
+	if m := re.match(r'^<(.*?)>(\s+(.+))?$', href.strip()):
 		href = m.group(1)
 		if title := m.group(3):
 			valid, title = _match_link_title(title)
