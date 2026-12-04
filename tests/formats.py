@@ -1507,6 +1507,12 @@ class TestLatexFormat(tests.TestCase, TestFormatMixin):
 		wanted = r'$\backslash$foo \$  \% \^{} $\backslash$\% bar \textless{} \textgreater{}'
 		self.assertEqual(format.Dumper.encode_text(PARAGRAPH, input), wanted)
 
+	def testEncodeAmpersand(self):
+		self.assertEqual(
+			self.format.Dumper.encode_text(PARAGRAPH, 'Tom & Jerry'),
+			r'Tom \& Jerry'
+		)
+
 	def testDocumentType(self):
 		builder = ParseTreeBuilder()
 		builder.start(FORMATTEDTEXT)
