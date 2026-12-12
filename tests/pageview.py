@@ -1999,9 +1999,15 @@ Foo 123
 
 		# font
 
-		# justify - constant for FILL is 3
-		pageview.text_style['TextView']['justify'] = 'FILL'
-		self.assertEqual(pageview.textview.get_justification(), 3)
+		for option, alignment in (
+			('FILL', Gtk.Justification.FILL),
+			('JUSTIFY_RIGHT', Gtk.Justification.RIGHT),
+			('JUSTIFY_FILL', Gtk.Justification.FILL),
+			('LEFT', Gtk.Justification.LEFT),
+		):
+			with self.subTest(justification=option):
+				pageview.text_style['TextView']['justify'] = option
+				self.assertEqual(pageview.textview.get_justification(), alignment)
 
 		# indent
 

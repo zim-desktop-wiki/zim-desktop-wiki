@@ -806,6 +806,8 @@ class PageView(GSignalEmitterMixin, Gtk.VBox):
 		if self.text_style['TextView']['justify']:
 			try:
 				const = self.text_style['TextView']['justify']
+				if const in ('JUSTIFY_LEFT', 'JUSTIFY_RIGHT', 'JUSTIFY_CENTER', 'JUSTIFY_FILL'):
+					const = const[len('JUSTIFY_'):]
 				assert hasattr(Gtk.Justification, const), 'No such constant: Gtk.%s' % const
 				self.textview.set_justification(getattr(Gtk.Justification, const))
 			except:
