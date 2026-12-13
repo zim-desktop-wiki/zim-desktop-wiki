@@ -4,6 +4,7 @@
 
 
 import tests
+from unittest import mock
 
 from zim.formats import ParseTree, StubLinker, BackwardParseTreeBuilderWithCleanup
 from zim.formats.wiki import Parser as WikiParser
@@ -311,3 +312,47 @@ class TestTableFunctions(tests.TestCase):
 		self.assertEqual(CellFormatReplacer.cell_to_input('H<sub>2</sub>O', with_pango=True), 'H_{2}O')
 		self.assertEqual(CellFormatReplacer.input_to_cell('__mark__ H_{2}O', with_pango=True),
 						 '<span background="yellow">mark</span> H<sub>2</sub>O')
+
+class TestNaturalSortNegativeAndLargeNumbers(tests.TestCase):
+	'''Clicking table columns should sort large numbers and negative numbers numerically, not alphabetically'''
+	TEST_COLUMN_VALUES = [
+		'20480',
+		'40960',
+		'-1',
+		'-200000',
+		'1.42',
+		'100900000000000000000000000000000000000000000000000000000000000000000',
+		'5924.995',
+	]
+
+	def _sorted_column(self, values, reverse=False):
+		from zim.base.naturalsort import natural_sort_key
+		#Make the test locale independent
+		with mock.patch('zim.base.naturalsort.locale.strxfrm', lambda s: s):
+			return sorted(values, key=natural_sort_key, reverse=reverse)
+
+	def testAscendingTableColumn(self):
+		expected = [
+			'-200000',
+			'-1',
+			'1.42',
+			'5924.995',
+			'20480',
+			'40960',
+			'100900000000000000000000000000000000000000000000000000000000000000000',
+		]
+		result = self._sorted_column(self.TEST_COLUMN_VALUES)
+		self.assertEqual(result, expected)
+
+	def testDescendingTableColumn(self):
+		expected = [
+			'100900000000000000000000000000000000000000000000000000000000000000000',
+			'40960',
+			'20480',
+			'5924.995',
+			'1.42',
+			'-1',
+			'-200000',
+		]
+		result = self._sorted_column(self.TEST_COLUMN_VALUES, reverse=True)
+		self.assertEqual(result, expected)
