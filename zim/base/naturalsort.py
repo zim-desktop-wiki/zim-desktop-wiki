@@ -8,7 +8,7 @@ import re
 import unicodedata
 
 
-_num_re = re.compile(r'\d+')
+_num_re = re.compile(r'[-+]?\d+')
 
 
 def natural_sort_key(string, numeric_padding=128):
@@ -29,7 +29,18 @@ def natural_sort_key(string, numeric_padding=128):
 	templ = '%0' + str(numeric_padding) + 'i'
 	string = string or ''  # Handle None by sorting as empty string
 	string = unicodedata.normalize('NFC', string.strip())
-	string = _num_re.sub(lambda m: templ % int(m.group()), string)
+
+	def _sub(m):
+		s = m.group()
+		if s.startswith('-'):
+			n = int(s[1:])
+			padded = templ % n
+			complement = ''.join(str(9 - int(c)) for c in padded)
+			return '!' + complement
+		else:
+			return templ % int(s.lstrip('+'))
+
+	string = _num_re.sub(_sub, string)
 	string = string.lower() # sort case insensitive
 
 	try:
