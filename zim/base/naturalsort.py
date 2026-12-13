@@ -11,7 +11,7 @@ import unicodedata
 _num_re = re.compile(r'\d+')
 
 
-def natural_sort_key(string, numeric_padding=5):
+def natural_sort_key(string, numeric_padding=128):
 	'''Format string such that it gives 'natural' sorting on string
 	compare. Will pad any numbers in the string with "0" such that "10"
 	sorts after "9". Also includes C{locale.strxfrm()}.
