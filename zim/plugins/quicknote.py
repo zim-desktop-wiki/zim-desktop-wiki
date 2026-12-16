@@ -403,11 +403,10 @@ class QuickNoteDialog(Dialog):
 			text = start.get_text(end).strip()
 			# Limit page name to contents of first line
 			title = text.split('\n')[0]
-			# Get heading 1 as the page name, if present
-			heading_pattern = r'={1,}\s*(.*?)\s*={1,}'
-			heading_match = re.search(heading_pattern, title)
-			if heading_match:
-				title = heading_match.group(1)
+			# Only strip heading markers around the whole first line.
+			heading = title.rstrip()
+			if heading.startswith('=') and heading.endswith('='):
+				title = heading.strip('=').strip()
 			# Remove colons and limit to 50 characters
 			title = title.replace(':', '')[:50]
 			try:
