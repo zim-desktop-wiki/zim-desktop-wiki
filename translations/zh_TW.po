@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: zim\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-24 09:18+0200\n"
-"PO-Revision-Date: 2026-07-25 08:11+0000\n"
+"PO-Revision-Date: 2026-07-28 16:01+0000\n"
 "Last-Translator: 麋麓 BigELK176 <BigELK176@gmail.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://hosted.weblate.org/"
 "projects/zim/develop/zh_Hant/>\n"
@@ -985,12 +985,12 @@ msgstr "刪除線(_S)"
 #. Menu item
 #: zim/gui/pageview/__init__.py:510
 msgid "_Subscript"
-msgstr "下標體(_S)"
+msgstr "下標(_S)"
 
 #. Menu item
 #: zim/gui/pageview/__init__.py:511
 msgid "_Superscript"
-msgstr "上標體(_S)"
+msgstr "上標(_S)"
 
 #. Menu item | 
 #. menu item for formatting
