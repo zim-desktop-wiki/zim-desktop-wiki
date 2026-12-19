@@ -117,6 +117,20 @@ class TestCoding(tests.TestCase):
 						self._code_files.append((file, fh.read()))
 						fh.close()
 
+	def testNoInvalidEscapeSequences(self):
+		# An invalid escape sequence such as '\s' in a plain string is a
+		# SyntaxWarning since Python 3.12 (DeprecationWarning before) and is
+		# going to become an error. Use a raw string for regexes.
+		import warnings
+		for file, code in self.list_code():
+			with warnings.catch_warnings():
+				warnings.simplefilter('error', SyntaxWarning)
+				warnings.simplefilter('error', DeprecationWarning)
+				try:
+					compile(code, file, 'exec')
+				except SyntaxError as error:
+					raise AssertionError('%s:%s: %s' % (file, error.lineno, error.msg))
+
 	def testWrongDependencies(self):
 		'''Check clean dependencies'''
 		allow_gtk = ('zim/gui/', 'zim/inc/', 'zim/plugins/', 'tests/', 'zim/main/application')
