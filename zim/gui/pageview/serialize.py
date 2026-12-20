@@ -45,6 +45,8 @@ def _object_to_tag(objectanchor):
 	tokens = builder._tokens
 	if tokens[0][0] == LINE:
 		return [(LINE, None)]
+	elif tokens[0][0] == IMAGE:
+		return [(IMAGE, tokens[0][1])]
 	elif tokens[0][0] == TABLE:
 		return tokens
 	else:

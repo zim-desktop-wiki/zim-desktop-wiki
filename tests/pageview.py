@@ -22,6 +22,10 @@ from zim.gui.pageview.lists import TextBufferList
 from zim.gui.pageview.textview import camelcase
 from zim.gui.pageview.serialize import *
 from zim.gui.pageview.undostack import UndoStackManager
+from zim.gui.pageview.objectanchors import AnimatedImageAnchor
+from zim.gui.insertedobjects import InsertedObjectWidget
+
+from gi.repository import GdkPixbuf
 
 
 class FilterNoSuchImageWarning(tests.LoggingFilter):
@@ -4038,6 +4042,137 @@ If the Pillow fallback works, images should be displayed below, with the right o
 {{./image_webp_test.webp}} {{./image_webp_test.webp?width=240}}
 		''')
 		# No assert, just test it runs without errors / warnings
+
+
+@tests.skipUnless(PIL, 'PIL library not available')
+class TestAnimatedImages(tests.TestCase):
+	'''Tests for animated image (GIF / animated WebP) support'''
+
+	@staticmethod
+	def make_animated_image(file, format):
+		'''Create a 2 frame animated image in a L{File} object @file'''
+		from PIL import Image
+		file.parent().touch() # create the folder structure
+		red = Image.new('RGB', (10, 10), (255, 0, 0))
+		green = Image.new('RGB', (10, 10), (0, 255, 0))
+		red.save(file.path, format=format, save_all=True,
+			append_images=[green], duration=100)
+
+	def insert_animated_image(self, format, extension):
+		'''Set up notebook & buffer with an animated image inserted at the cursor
+
+		@returns: 5-tuple of (notebook, page, buffer, iter, anchor)
+		'''
+		notebook = self.setUpNotebook(mock=tests.MOCK_ALWAYS_REAL)
+		page = notebook.get_page(Path('Test'))
+		file = page.attachments_folder.file('test.' + extension)
+		self.make_animated_image(file, format)
+		self.assertEqual(file.mimetype(), 'image/' + extension)
+		self.assertTrue(file.isimage())
+
+		buffer = TextBuffer(notebook, page)
+		buffer.insert_image_at_cursor(file, './test.%s' % extension, width='64')
+
+		anchors = list(buffer.list_objectanchors())
+		self.assertEqual(len(anchors), 1)
+		iter, anchor = anchors[0]
+		return notebook, page, buffer, iter, anchor
+
+	def testAnimatedGifUsesAnimationAnchor(self):
+		notebook, page, buffer, iter, anchor = self.insert_animated_image('GIF', 'gif')
+		self.assertIsInstance(anchor, AnimatedImageAnchor)
+		self.assertEqual(anchor.attrib['src'], './test.gif')
+		self.assertEqual(anchor.attrib['width'], '64')
+		self.assertTrue(anchor.is_inline)
+
+	def testAnimatedWebpUsesAnimationAnchor(self):
+		notebook, page, buffer, iter, anchor = self.insert_animated_image('WEBP', 'webp')
+		self.assertIsInstance(anchor, AnimatedImageAnchor)
+		self.assertEqual(anchor.attrib['src'], './test.webp')
+		self.assertEqual(anchor.attrib['width'], '64')
+		self.assertTrue(anchor.is_inline)
+
+	def testStaticImageUnchanged(self):
+		# A plain static image should NOT get an AnimatedImageAnchor
+		notebook = self.setUpNotebook(mock=tests.MOCK_ALWAYS_REAL)
+		page = notebook.get_page(Path('Test'))
+		file = page.attachments_folder.file('zim.png')
+		tests.ZIM_DATA_FOLDER.file('zim.png').copyto(file)
+		self.assertTrue(file.isimage())
+
+		buffer = TextBuffer(notebook, page)
+		buffer.insert_image_at_cursor(file, './zim.png', width='48')
+
+		self.assertEqual(list(buffer.list_objectanchors()), [])
+		iter = buffer.get_iter_at_offset(0)
+		self.assertIsNotNone(iter.get_pixbuf())
+		self.assertEqual(buffer.get_image_data(iter)['src'], './zim.png')
+
+	def testWidgetIsInlineAndNonExpanding(self):
+		notebook, page, buffer, iter, anchor = self.insert_animated_image('GIF', 'gif')
+		# Widgets are normally created by the TextView on the
+		# C{insert-objectanchor} signal, here we create one ourselves
+		widget = anchor.create_widget()
+		self.assertIsInstance(widget, InsertedObjectWidget)
+		self.assertFalse(widget.expand)
+
+		# set_textview_wrap_width() must be a no-op for inline objects
+		widget.set_textview_wrap_width(800)
+		self.assertEqual(widget.get_size_request(), (-1, -1))
+
+		image = widget.get_child().get_children()[0]
+		self.assertIsInstance(image, Gtk.Image)
+		animation = image.get_animation()
+		self.assertIsInstance(animation, GdkPixbuf.PixbufAnimation)
+		self.assertFalse(animation.is_static_image())
+
+	def testGetImageData(self):
+		notebook, page, buffer, iter, anchor = self.insert_animated_image('GIF', 'gif')
+		data = buffer.get_image_data(iter)
+		self.assertEqual(data['src'], './test.gif')
+		self.assertEqual(data['width'], '64')
+
+		# The anchor is also findable via get_objectanchor()
+		self.assertIs(buffer.get_objectanchor(iter), anchor)
+
+	def testDumpWikiRoundTrip(self):
+		notebook, page, buffer, iter, anchor = self.insert_animated_image('GIF', 'gif')
+
+		# Save the page & dump the wiki source
+		page.set_parsetree(buffer.get_parsetree())
+		notebook.store_page(page)
+		self.assertEqual(page.dump('wiki'), ['{{./test.gif?width=64}}'])
+
+		# Now reload from the wiki source in a fresh buffer
+		tree = tests.new_parsetree_from_text('{{./test.gif?width=64}}')
+		buffer2 = TextBuffer(notebook, page)
+		buffer2.set_parsetree(tree)
+		anchors = list(buffer2.list_objectanchors())
+		self.assertEqual(len(anchors), 1)
+		iter2, anchor2 = anchors[0]
+		self.assertIsInstance(anchor2, AnimatedImageAnchor)
+		self.assertEqual(anchor2.attrib['src'], './test.gif')
+		self.assertEqual(anchor2.attrib['width'], '64')
+
+		# A second dump of the re-loaded buffer should be identical
+		page.set_parsetree(buffer2.get_parsetree())
+		notebook.store_page(page)
+		self.assertEqual(page.dump('wiki'), ['{{./test.gif?width=64}}'])
+
+	def testInlineInsertion(self):
+		# An animated image inserted between text should stay inline
+		notebook, page, buffer, iter, anchor = self.insert_animated_image('GIF', 'gif')
+
+		# Use the same notebook: calling setUpNotebook() again would
+		# clean up the temp dir that holds the test image
+		buffer2 = TextBuffer(notebook, page)
+		buffer2.insert_at_cursor('text ')
+		buffer2.insert_image_at_cursor(anchor.file, './test.gif')
+		buffer2.insert_at_cursor(' more\n')
+
+		page.set_parsetree(buffer2.get_parsetree())
+		notebook.store_page(page)
+		self.assertEqual(page.dump('wiki'), ['text {{./test.gif}} more\n'])
 
 
 @tests.slowTest

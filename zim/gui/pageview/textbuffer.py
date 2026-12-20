@@ -1075,6 +1075,18 @@ class TextBuffer(TextBufferFindMixin, Gtk.TextBuffer):
 			elif isinstance(file, str):
 				file = LocalFile(file)
 
+			# Check for animated image (GIF, WebP) and use animation widget
+			if file.mimetype() in ('image/gif', 'image/webp'):
+				try:
+					anim = GdkPixbuf.PixbufAnimation.new_from_file(file.path)
+					attrib = dict(attrib)
+					attrib['src'] = src
+					anchor = AnimatedImageAnchor(file, attrib)
+					self.insert_objectanchor(iter, anchor)
+					return
+				except GLib.Error:
+					pass # fall through to static image
+
 			pixbuf = image_file_load_pixels(file, int(attrib.get('width', -1)), int(attrib.get('height', -1)))
 		except:
 			#~ logger.exception('Could not load image: %s', file)
@@ -1107,6 +1119,9 @@ class TextBuffer(TextBufferFindMixin, Gtk.TextBuffer):
 		@param iter: a C{Gtk.TextIter} object
 		@returns: a dict with image properties or C{None}
 		'''
+		anchor = iter.get_child_anchor()
+		if anchor and isinstance(anchor, AnimatedImageAnchor):
+			return anchor.attrib
 		pixbuf = iter.get_pixbuf()
 		if pixbuf and hasattr(pixbuf, 'zim_type') and pixbuf.zim_type == IMAGE:
 			return pixbuf.zim_attrib.copy()
