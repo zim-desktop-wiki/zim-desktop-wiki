@@ -7,16 +7,16 @@ msgstr ""
 "Project-Id-Version: zim\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-24 09:18+0200\n"
-"PO-Revision-Date: 2026-04-14 09:09+0000\n"
-"Last-Translator: Javier Peinado <javipz@gmail.com>\n"
-"Language-Team: Spanish <https://hosted.weblate.org/projects/zim/develop/es/"
-">\n"
+"PO-Revision-Date: 2026-09-23 07:51+0000\n"
+"Last-Translator: Juan Benites <benitesjn@gmail.com>\n"
+"Language-Team: Spanish <https://hosted.weblate.org/projects/zim/develop/es/>"
+"\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.17-dev\n"
+"X-Generator: Weblate 2026.10.dev0\n"
 "X-Launchpad-Export-Date: 2020-01-01 13:41+0000\n"
 
 #. Error message when external application could not be found, %s is the command
@@ -588,7 +588,7 @@ msgstr "Mostrar controles en decoración de ventana"
 #. Option in the preferences dialog
 #: zim/gui/mainwindow.py:73
 msgid "Remember window placement"
-msgstr ""
+msgstr "Recordar posición de la ventana"
 
 #. Option in the preferences dialog - %s will map to either <Control><Space> or <Command><Space> key binding
 #: zim/gui/mainwindow.py:75
@@ -794,21 +794,17 @@ msgstr "Carpeta"
 
 #. choice field in 'Add Notebook' dialog
 #: zim/gui/notebookdialog.py:439
-#, fuzzy
-#| msgid "Default text"
 msgid "Default file format"
-msgstr "Texto predeterminado"
+msgstr "Formato de archivo predeterminado"
 
 #. choice field in 'Add Notebook' dialog
 #: zim/gui/notebookdialog.py:439
 msgid "Experimental"
-msgstr ""
+msgstr "Experimentаl"
 
 #. choice field in 'Add Notebook' dialog | 
 #. label for properties dialog
 #: zim/gui/notebookdialog.py:440 zim/gui/propertiesdialog.py:28
-#, fuzzy
-#| msgid "Page Template"
 msgid "Page template"
 msgstr "Plantilla de página"
 
@@ -1443,10 +1439,8 @@ msgstr "Enlazar con"
 
 #. Input in 'edit image' dialog
 #: zim/gui/pageview/dialogs.py:387
-#, fuzzy
-#| msgid "Default text"
 msgid "Alternate text"
-msgstr "Texto predeterminado"
+msgstr "Texto alternativo"
 
 #. Input in 'edit image' dialog
 #: zim/gui/pageview/dialogs.py:388
@@ -2217,10 +2211,8 @@ msgstr "Archivos de texto"
 
 #. File filter for '*.md'
 #: zim/gui/uiactions.py:536
-#, fuzzy
-#| msgid "Markdown Files"
 msgid "Markdown Files (.md)"
-msgstr "Archivos Markdown"
+msgstr "Archivos Markdown (.md)"
 
 #. Dialog title of file save dialog
 #: zim/gui/uiactions.py:559
@@ -3136,6 +3128,9 @@ msgid ""
 "based on the FTS5 virtual table module of\n"
 "sqlite.\n"
 msgstr ""
+"Este complemento proporciona indexación de texto completo del\n"
+"contenido de las páginas para realizar búsquedas rápidas,\n"
+"basándose en el módulo de tabla virtual FTS5 de SQLite.\n"
 
 #. plugin preference for indexed search
 #: zim/plugins/indexed_fts.py:61
@@ -3436,10 +3431,8 @@ msgstr "Utilizar descripciones emergentes"
 
 #. preferences option
 #: zim/plugins/pageindex/__init__.py:73 zim/plugins/tags.py:57
-#, fuzzy
-#| msgid "_Sort lines"
 msgid "Show tree lines"
-msgstr "_Ordenar líneas"
+msgstr "Mostrar líneas del árbol"
 
 #. menu item
 #: zim/plugins/pageindex/__init__.py:132
@@ -3585,8 +3578,6 @@ msgstr "Título"
 
 #. checkbox; open page.
 #: zim/plugins/quicknote.py:245
-#, fuzzy
-#| msgid "Open _Page"
 msgid "Open _page"
 msgstr "Abrir _página"
 
@@ -4500,7 +4491,7 @@ msgstr "Intervalo de autoguardado en minutos"
 #. Label for notebook properties
 #: zim/plugins/versioncontrol/__init__.py:73
 msgid "Override global preferences"
-msgstr ""
+msgstr "Anular las preferencias globales"
 
 #. default version comment for auto-saved versions
 #: zim/plugins/versioncontrol/__init__.py:220
@@ -4665,22 +4656,22 @@ msgstr "Rev."
 #. Option for Window Title template
 #: zim/plugins/windowtitleeditor.py:19
 msgid "Page Path - Notebook Name"
-msgstr ""
+msgstr "Ruta de la página - Nombre del cuaderno"
 
 #. Option for Window Title template
 #: zim/plugins/windowtitleeditor.py:20
 msgid "Notebook Name - Zim"
-msgstr ""
+msgstr "Nombre del cuaderno - Zim"
 
 #. Option for Window Title template
 #: zim/plugins/windowtitleeditor.py:21
 msgid "Page Name — Page Title — Zim"
-msgstr ""
+msgstr "Nombre de la página — Título de la página — Zim"
 
 #. Option for Window Title template
 #: zim/plugins/windowtitleeditor.py:22
 msgid "Notebook Name: Page Title (Page Source Path)"
-msgstr ""
+msgstr "Nombre del cuaderno: Título de la página (Ruta de origen de la página)"
 
 #. Option for Window Title template
 #: zim/plugins/windowtitleeditor.py:23
@@ -4689,10 +4680,8 @@ msgstr "Personalizar"
 
 #. plugin name
 #: zim/plugins/windowtitleeditor.py:28
-#, fuzzy
-#| msgid "Table Editor"
 msgid "Window Title Editor"
-msgstr "Editor de tablas"
+msgstr "Editor del título de la ventana"
 
 #. plugin description
 #: zim/plugins/windowtitleeditor.py:29
@@ -4716,13 +4705,12 @@ msgstr "Plantilla de título"
 #. window title editor preference option
 #: zim/plugins/windowtitleeditor.py:45
 msgid "Template string for custom format"
-msgstr ""
+msgstr "Cadena de plantilla para formato personalizado"
 
 #. window title in case of critical error
 #: zim/plugins/windowtitleeditor.py:98
-#, fuzzy
 msgid "Plugin error - check debug log! - Zim"
-msgstr "Error de complemento - compruebe el log de depuración - Zim"
+msgstr "Error del complemento: compruebe el registro de depuración - Zim"
 
 #. plugin name
 #: zim/plugins/zeitgeist-logger.py:33
