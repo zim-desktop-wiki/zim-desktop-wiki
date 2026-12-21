@@ -62,6 +62,12 @@ def delete_file(widget, file):
 		# T: text in confirmation dialog on deleting a file
 	if dialog.run():
 		TrashHelper().trash(file)
+		# Refresh immediately so the pane reflects the deletion
+		# (the placeholder must reappear as soon as the last file is gone),
+		# do not wait for the asynchronous file system monitor
+		if widget is not None:
+			widget.refresh()
+			widget.emit('folder-changed')
 
 
 def rename_file(widget, file):
@@ -83,6 +89,11 @@ def rename_file(widget, file):
 	if dialog.run() == Gtk.ResponseType.OK:
 		if file.path != dialog.new_file:
 			file.moveto(dialog.new_file)
+			# Refresh immediately so the pane shows the new file name,
+			# do not wait for the asynchronous file system monitor
+			if widget is not None:
+				widget.refresh()
+				widget.emit('folder-changed')
 
 
 def render_file_icon(widget, size):
@@ -504,6 +515,9 @@ class FileBrowserIconView(Gtk.IconView):
 			file.moveto(newfile)
 
 		self.refresh()
+		# Refresh the surrounding widget (placeholder <-> iconview stack)
+		# immediately - e.g. after dropping a file on the empty placeholder
+		self.emit('folder-changed')
 
 	def _copy_files(self, files):
 		for file in files:
@@ -511,3 +525,6 @@ class FileBrowserIconView(Gtk.IconView):
 			file.copyto(newfile)
 
 		self.refresh()
+		# Refresh the surrounding widget (placeholder <-> iconview stack)
+		# immediately - e.g. after dropping a file on the empty placeholder
+		self.emit('folder-changed')
