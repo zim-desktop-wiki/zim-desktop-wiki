@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: zim\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-24 09:18+0200\n"
-"PO-Revision-Date: 2025-03-15 17:03+0000\n"
+"PO-Revision-Date: 2026-07-28 16:01+0000\n"
 "Last-Translator: Alexander Gabilondo <alexgabi@openmailbox.org>\n"
 "Language-Team: Basque <https://hosted.weblate.org/projects/zim/develop/eu/>\n"
 "Language: eu\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.11-dev\n"
+"X-Generator: Weblate 2026.8.dev0\n"
 "X-Launchpad-Export-Date: 2020-01-01 13:41+0000\n"
 
 #. Error message when external application could not be found, %s is the command
@@ -584,7 +584,7 @@ msgstr "Erakutsi kontrolak leihoaren dekorazioan"
 #. Option in the preferences dialog
 #: zim/gui/mainwindow.py:73
 msgid "Remember window placement"
-msgstr ""
+msgstr "Gogoratu leihoen kokapena"
 
 #. Option in the preferences dialog - %s will map to either <Control><Space> or <Command><Space> key binding
 #: zim/gui/mainwindow.py:75
@@ -789,23 +789,19 @@ msgstr "Karpeta"
 
 #. choice field in 'Add Notebook' dialog
 #: zim/gui/notebookdialog.py:439
-#, fuzzy
-#| msgid "Default text"
 msgid "Default file format"
-msgstr "Testu lehenetsia"
+msgstr "Fitxategi-formatu lehenetsia"
 
 #. choice field in 'Add Notebook' dialog
 #: zim/gui/notebookdialog.py:439
 msgid "Experimental"
-msgstr ""
+msgstr "Esperimentala"
 
 #. choice field in 'Add Notebook' dialog | 
 #. label for properties dialog
 #: zim/gui/notebookdialog.py:440 zim/gui/propertiesdialog.py:28
-#, fuzzy
-#| msgid "Page Template"
 msgid "Page template"
-msgstr "Orri-txantiloia"
+msgstr "Orri txantiloia"
 
 #. help text in the 'Add Notebook' dialog
 #: zim/gui/notebookdialog.py:448
@@ -1436,10 +1432,8 @@ msgstr "Estekatu hona"
 
 #. Input in 'edit image' dialog
 #: zim/gui/pageview/dialogs.py:387
-#, fuzzy
-#| msgid "Default text"
 msgid "Alternate text"
-msgstr "Testu lehenetsia"
+msgstr "Ordezko testua"
 
 #. Input in 'edit image' dialog
 #: zim/gui/pageview/dialogs.py:388
@@ -1905,10 +1899,8 @@ msgstr "_Mugatu bilaketa uneko orrira eta azpi-orrietara"
 
 #. checkbox option in search dialog
 #: zim/gui/searchdialog.py:60
-#, fuzzy
-#| msgid "Match _case"
 msgid "Match c_ase"
-msgstr "Maiuskula/minuskula"
+msgstr "Lotu maiuskulak eta minuskulak"
 
 #. placeholder label when search has started
 #: zim/gui/searchdialog.py:73
@@ -2201,7 +2193,7 @@ msgstr "Inportatu orria"
 #. File filter for all supported import formats (.txt, .md)
 #: zim/gui/uiactions.py:528
 msgid "All Supported Formats"
-msgstr ""
+msgstr "Onartutako formatu guztiak"
 
 #. File filter for '*.txt'
 #: zim/gui/uiactions.py:535
@@ -2211,7 +2203,7 @@ msgstr "Testu-fitxategiak"
 #. File filter for '*.md'
 #: zim/gui/uiactions.py:536
 msgid "Markdown Files (.md)"
-msgstr ""
+msgstr "Markdown fitxategiak (.md)"
 
 #. Dialog title of file save dialog
 #: zim/gui/uiactions.py:559
@@ -3401,10 +3393,8 @@ msgstr "Erabili aholkuak"
 
 #. preferences option
 #: zim/plugins/pageindex/__init__.py:73 zim/plugins/tags.py:57
-#, fuzzy
-#| msgid "_Sort lines"
 msgid "Show tree lines"
-msgstr "Ordenatu lerroak"
+msgstr "Erakutsi zuhaitz-lerroak"
 
 #. menu item
 #: zim/plugins/pageindex/__init__.py:132
@@ -3546,10 +3536,8 @@ msgstr "Titulua"
 
 #. checkbox; open page.
 #: zim/plugins/quicknote.py:245
-#, fuzzy
-#| msgid "Open _Page"
 msgid "Open _page"
-msgstr "Ireki orria"
+msgstr "Ireki _orria"
 
 #. confirm closing quick note dialog
 #: zim/plugins/quicknote.py:355
@@ -4461,7 +4449,7 @@ msgstr "Gordetze automatikoaren tartea minututan"
 #. Label for notebook properties
 #: zim/plugins/versioncontrol/__init__.py:73
 msgid "Override global preferences"
-msgstr ""
+msgstr "Gainidatzi hobespen orokorrak"
 
 #. default version comment for auto-saved versions
 #: zim/plugins/versioncontrol/__init__.py:220

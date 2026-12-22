@@ -451,8 +451,7 @@ class ParseTreeProxy(object):
 			self._severed_head = (None, None)
 			if self._tree:
 				head, tree = split_heading_from_parsetree(self._tree, keep_head_token=False)
-				if head:
-					self._severed_head = (head, tree)
+				self._severed_head = (head, tree)
 
 		return self._severed_head
 

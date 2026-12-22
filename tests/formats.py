@@ -1507,6 +1507,12 @@ class TestLatexFormat(tests.TestCase, TestFormatMixin):
 		wanted = r'$\backslash$foo \$  \% \^{} $\backslash$\% bar \textless{} \textgreater{}'
 		self.assertEqual(format.Dumper.encode_text(PARAGRAPH, input), wanted)
 
+	def testEncodeAmpersand(self):
+		self.assertEqual(
+			self.format.Dumper.encode_text(PARAGRAPH, 'Tom & Jerry'),
+			r'Tom \& Jerry'
+		)
+
 	def testDocumentType(self):
 		builder = ParseTreeBuilder()
 		builder.start(FORMATTEDTEXT)
@@ -1556,3 +1562,62 @@ class StubFile(object):
 
 	def read(self):
 		return self.text
+
+
+class TestSplitHeading(tests.TestCase):
+
+	def runTest(self):
+		tmpl = "<?xml version='1.0' encoding='utf-8'?>\n<zim-tree>%s</zim-tree>"
+
+		for treexml, headxml, bodyxml in (
+			(
+				'<h level="1">My Head</h>\n\nMy body\n',
+				'<h level="1">My Head</h>',
+				'My body\n'
+			),
+			( # without empty lines
+				'<h level="1">My Head</h>My body\n',
+				'<h level="1">My Head</h>',
+				'My body\n'
+			),
+			( # with starting empty lines
+				'\n\n<h level="1">My Head</h>\n\nMy body\n',
+				'<h level="1">My Head</h>',
+				'My body\n'
+			),
+			( # without head
+				'\nMy body\n',
+				None,
+				'My body\n'
+			),
+			( # without body
+				'<h level="1">My Head</h>\n\n',
+				'<h level="1">My Head</h>',
+				None
+			),
+			( # empty tree
+				'', None, None
+			),
+		):
+			tree = ParseTree()
+			tree.fromstring(tmpl % treexml)
+
+			head, body = None, None
+			if headxml:
+				head = ParseTree()
+				head.fromstring(tmpl % headxml)
+
+			if bodyxml:
+				body = ParseTree()
+				body.fromstring(tmpl % bodyxml)
+
+			myhead, mybody = split_heading_from_parsetree(tree)
+			if head:
+				self.assertEqual(myhead.tostring(), head.tostring())
+			else:
+				self.assertIsNone(myhead)
+
+			if body:
+				self.assertEqual(mybody.tostring(), body.tostring())
+			else:
+				self.assertIsNone(mybody)

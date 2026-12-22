@@ -82,11 +82,11 @@ The Windows drive is mounted on `/c`, browse your Windows user folder using:
 
 You can now run Zim from the MSYS terminal using:
 
-`/mingw64/bin/python3 zim.py`
+`/ucrt64/bin/python3 zim.py`
 
 Or from any Windows terminal using:
 
-`C:\msys64\mingw64\bin\python3.exe zim.py`
+`C:\msys64\ucrt64\bin\python3.exe zim.py`
 
 For more details see [GTK installation instructions for Windows](https://www.gtk.org/docs/installations/windows/) and [PyGObject Getting Started](https://pygobject.readthedocs.io/en/latest/getting_started.html).
 

@@ -1999,15 +1999,32 @@ Foo 123
 
 		# font
 
-		# justify - constant for FILL is 3
-		pageview.text_style['TextView']['justify'] = 'FILL'
-		self.assertEqual(pageview.textview.get_justification(), 3)
+		for option, alignment in (
+			('FILL', Gtk.Justification.FILL),
+			('JUSTIFY_RIGHT', Gtk.Justification.RIGHT),
+			('JUSTIFY_FILL', Gtk.Justification.FILL),
+			('LEFT', Gtk.Justification.LEFT),
+		):
+			with self.subTest(justification=option):
+				pageview.text_style['TextView']['justify'] = option
+				self.assertEqual(pageview.textview.get_justification(), alignment)
 
 		# indent
 
 		# bullet_icon_size
 
 		# tag_styles
+
+	def testPageLinkUsesLinkStyleFromOlderStyleConfig(self):
+		# A style.conf from before "page-link" was added only has "[Tag link]"
+		ConfigManager.get_config_file('style.conf').write('[Tag link]\nforeground = yellow\n')
+		self.addCleanup(setattr, TextBuffer, 'tag_styles', TextBuffer.tag_styles)
+		TextBuffer.tag_styles = {k: v.copy() for k, v in TextBuffer.tag_styles.items()}
+
+		pageview = setUpPageView(self.setUpNotebook(), '[[Foo]]\n')
+		buffer = pageview.textview.get_buffer()
+		tag = buffer.get_link_tag(buffer.get_iter_at_offset(1))
+		self.assertEqual(tag.props.foreground_rgba.to_string(), 'rgb(255,255,0)')
 
 
 def press(widget, sequence):
@@ -3946,19 +3963,12 @@ dus bar bazzz baz
 
 class TestDragAndDropFunctions(tests.TestCase):
 
-	@tests.expectedFailure
-	def testSerializeParseTree(self):
-		tree = tests.new_parsetree()
+	def testNoSerializeParseTree(self):
+		# Offering this format crashes zim, see issue #3072
 		notebook = self.setUpNotebook()
-		page = notebook.get_page(Path('Test'))
-		buffer = TextBuffer(notebook, page)
-		with FilterNoSuchImageWarning():
-			buffer.insert_parsetree_at_cursor(tree)
-
-		start, end = buffer.get_bounds()
-		xml = buffer.serialize(buffer, Gdk.Atom.intern('text/x-zim-parsetree', False), start, end)
-		tree._etree.getroot().attrib['partial'] = True # HACK
-		self.assertEqual(xml, tree.tostring())
+		buffer = TextBuffer(notebook, notebook.get_page(Path('Test')))
+		formats = [atom.name() for atom in buffer.get_serialize_formats()]
+		self.assertNotIn('text/x-zim-parsetree', formats)
 
 	@tests.expectedFailure
 	def testDeserializeParseTree(self):

@@ -14,6 +14,10 @@ from zim.applications import Application
 
 logger = logging.getLogger('zim.vcs.git')
 
+# LocalFile uses this suffix while writing a file atomically.
+_ATOMIC_WRITE_SUFFIX = '.zim-new~'
+_EXCLUDE_ATOMIC_WRITES = ':(exclude,top,glob)**/*' + _ATOMIC_WRITE_SUFFIX
+
 
 class GITApplicationBackend(VCSApplicationBase):
 
@@ -71,10 +75,12 @@ class GITApplicationBackend(VCSApplicationBase):
 		"""
 		Runs: git add {{PATH}}
 		"""
-		if path is None:
-			return self.run(['add', self.notebook_dir])
-		else:
-			return self.run(['add', self.path_arg(path)])
+		path = self.notebook_dir if path is None else self.path_arg(path)
+		if not str(path).endswith(_ATOMIC_WRITE_SUFFIX):
+			return self.run(['add', '--', path, _EXCLUDE_ATOMIC_WRITES])
+
+	def _ignored(self, file):
+		return super()._ignored(file) or file.basename.endswith(_ATOMIC_WRITE_SUFFIX)
 
 
 	def annotate(self, file, version=None):
@@ -154,7 +160,7 @@ class GITApplicationBackend(VCSApplicationBase):
 		@returns: True if the repo is not up-to-date, or False
 		"""
 		# If status return an empty answer, this means the local repo is up-to-date
-		status = ''.join(self.pipe(['status', '--porcelain']))
+		status = ''.join(self.status(porcelain=True))
 		return bool(status.strip())
 
 	def log(self, path=None):
@@ -247,7 +253,5 @@ class GITApplicationBackend(VCSApplicationBase):
 		Runs: git status
 		@param porcelain: see --porcelain in git documentation, used for testing
 		"""
-		if porcelain:
-			return self.pipe(['status', '--porcelain'])
-		else:
-			return self.pipe(['status'])
+		args = ['status', '--porcelain'] if porcelain else ['status']
+		return self.pipe(args + ['--', '.', _EXCLUDE_ATOMIC_WRITES])
