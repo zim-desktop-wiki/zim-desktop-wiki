@@ -15,6 +15,7 @@ from gi.repository import Pango
 from zim.actions import toggle_action, action
 from zim.plugins import PluginClass
 from zim.notebook import Path
+from zim.notebook.page import shortest_unique_names
 from zim.signals import ConnectorMixin, SignalHandler
 
 from zim.gui.mainwindow import MainWindowExtension
@@ -346,9 +347,9 @@ class BookmarkBar(Gtk.HBox, ConnectorMixin):
 		If button's name has been changed before,
 		change it back to its initial state.
 		'''
-		_full, _short = button.zim_path, self._get_short_page_name(button.zim_path)
+		path = button.zim_path
 
-		if button.get_label() in (_short, _full):
+		if path not in self.paths_names:
 			# Change the button to new name.
 			new_name = None
 			try:
@@ -357,13 +358,13 @@ class BookmarkBar(Gtk.HBox, ConnectorMixin):
 			except:
 				logger.error('BookmarksBar: Error while converting from buffer.')
 			if new_name:
-				self.paths_names[_full] = new_name
+				self.paths_names[path] = new_name
 				button.set_label(new_name)
 		else:
 			# Change the button back to its initial state.
-			new_name = _full if self.uistate['show_full_page_name'] else _short
+			new_name = path if self.uistate['show_full_page_name'] else self._get_short_page_names()[path]
 			button.set_label(new_name)
-			self.paths_names.pop(_full, None)
+			self.paths_names.pop(path, None)
 
 		if self.save_flag:
 			self.uistate['bookmarks_names'] = self.paths_names
@@ -393,7 +394,7 @@ class BookmarkBar(Gtk.HBox, ConnectorMixin):
 		def set_save_bookmark(path):
 			self._saved_bookmark = path
 
-		if button.get_label() in (path, self._get_short_page_name(path)):
+		if path not in self.paths_names:
 			rename_button_text = _('Set New Name') # T: button label
 		else:
 			rename_button_text = _('Back to Original Name') # T: button label
@@ -446,13 +447,9 @@ class BookmarkBar(Gtk.HBox, ConnectorMixin):
 			self.max_bookmarks = preferences['max_bookmarks']
 			self._reload_bar() # to update plus_button
 
-	def _get_short_page_name(self, name):
-		'''
-		Function to return short name for the page.
-		Is used to set short names to bookmarks.
-		'''
-		path = Path(name)
-		return path.basename
+	def _get_short_page_names(self):
+		names = shortest_unique_names([Path(path) for path in self.paths])
+		return dict(zip(self.paths, names))
 
 	def toggle_show_full_page_name(self):
 		'''Change page name from short to full and vice versa.'''
@@ -470,13 +467,9 @@ class BookmarkBar(Gtk.HBox, ConnectorMixin):
 		else:
 			pagename = None
 
+		short_names = {} if self.uistate['show_full_page_name'] else self._get_short_page_names()
 		for path in self.paths:
-			if path in self.paths_names:
-				name = self.paths_names[path]
-			elif not self.uistate['show_full_page_name']:
-				name = self._get_short_page_name(path)
-			else:
-				name = path
+			name = self.paths_names.get(path, short_names.get(path, path))
 			button = Gtk.ToggleButton(label=name, use_underline=False)
 			button.set_tooltip_text(path)
 			button.get_child().set_ellipsize(Pango.EllipsizeMode.MIDDLE)

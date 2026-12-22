@@ -806,6 +806,8 @@ class PageView(GSignalEmitterMixin, Gtk.VBox):
 		if self.text_style['TextView']['justify']:
 			try:
 				const = self.text_style['TextView']['justify']
+				if const in ('JUSTIFY_LEFT', 'JUSTIFY_RIGHT', 'JUSTIFY_CENTER', 'JUSTIFY_FILL'):
+					const = const[len('JUSTIFY_'):]
 				assert hasattr(Gtk.Justification, const), 'No such constant: Gtk.%s' % const
 				self.textview.set_justification(getattr(Gtk.Justification, const))
 			except:
@@ -841,6 +843,9 @@ class PageView(GSignalEmitterMixin, Gtk.VBox):
 				logger.exception('Exception while parsing tag: %s:', tag)
 			else:
 				TextBuffer.tag_styles[tag].update(attrib)
+				if tag == LINK and 'Tag page-link' not in self.text_style:
+					# style.conf from before page links had their own style
+					TextBuffer.tag_styles[PAGE_LINK].update(attrib)
 
 	def _connect_focus_event(self):
 		# Connect to parent window here in a HACK to ensure
