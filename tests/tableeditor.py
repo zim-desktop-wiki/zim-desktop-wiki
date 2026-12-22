@@ -4,7 +4,6 @@
 
 
 import tests
-from unittest import mock
 
 from zim.formats import ParseTree, StubLinker, BackwardParseTreeBuilderWithCleanup
 from zim.formats.wiki import Parser as WikiParser
@@ -313,7 +312,7 @@ class TestTableFunctions(tests.TestCase):
 		self.assertEqual(CellFormatReplacer.input_to_cell('__mark__ H_{2}O', with_pango=True),
 						 '<span background="yellow">mark</span> H<sub>2</sub>O')
 
-class TestNaturalSortNegativeAndLargeNumbers(tests.TestCase):
+class TestTableColumnNegativeAndLargeNumbers(tests.TestCase):
 	'''Clicking table columns should sort large numbers and negative numbers numerically, not alphabetically'''
 	TEST_COLUMN_VALUES = [
 		'20480',
@@ -326,10 +325,8 @@ class TestNaturalSortNegativeAndLargeNumbers(tests.TestCase):
 	]
 
 	def _sorted_column(self, values, reverse=False):
-		from zim.base.naturalsort import natural_sort_key
-		#Make the test locale independent
-		with mock.patch('zim.base.naturalsort.locale.strxfrm', lambda s: s):
-			return sorted(values, key=natural_sort_key, reverse=reverse)
+		from zim.plugins.tableeditor import cell_sort_key
+		return sorted(values, key=cell_sort_key, reverse=reverse)
 
 	def testAscendingTableColumn(self):
 		expected = [
@@ -356,3 +353,24 @@ class TestNaturalSortNegativeAndLargeNumbers(tests.TestCase):
 		]
 		result = self._sorted_column(self.TEST_COLUMN_VALUES, reverse=True)
 		self.assertEqual(result, expected)
+
+
+class TestTableCellSortKey(tests.TestCase):
+	'''Test that the table editor cell sort key orders negative numbers, large
+	numbers and decimals numerically, while text cells keep the natural order.'''
+
+	def testNumericStringsSortNumerically(self):
+		from zim.plugins.tableeditor import cell_sort_key
+		values = ['10', '3', '100', '-1', '5924.995', '-200000', '1.42', '20480']
+		self.assertEqual(
+			sorted(values, key=cell_sort_key),
+			['-200000', '-1', '1.42', '3', '10', '100', '5924.995', '20480'])
+
+	def testMixedTextAndNumberCells(self):
+		# cell_sort_key partitions a cell into a numeric group and a text group
+		# (see its docstring): all numbers are ordered numerically and come
+		# before all text cells, which keep their natural string order. So the
+		# numbers '3' and '10' (in numeric order) precede the text '1st', '2nd'.
+		from zim.plugins.tableeditor import cell_sort_key
+		values = ['2nd', '1st', '10', '3']
+		self.assertEqual(sorted(values, key=cell_sort_key), ['3', '10', '1st', '2nd'])

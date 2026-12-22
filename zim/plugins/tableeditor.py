@@ -11,6 +11,7 @@ from gi.repository import Pango
 import re
 import weakref
 import logging
+from decimal import Decimal, InvalidOperation
 
 
 logger = logging.getLogger('zim.plugin.tableeditor')
@@ -188,6 +189,28 @@ class CellFormatReplacer:
 		for pattern, replace in zip(SYNTAX_WIKI_PANGO, SYNTAX_WIKI_PANGO2):
 			text = pattern[1].sub(replace[0], text)
 		return text
+
+
+def cell_sort_key(cell):
+	'''
+	Build a sort key for a single table cell such that cells holding numbers
+	(integers, negatives, decimals and values of arbitrary length) are ordered
+	numerically before text cells, which keep the original natural string order.
+
+	This keeps numeric table sorting out of the shared L{natural_sort_key}, whose
+	output is part of the index database schema and must not be changed.
+
+	@param cell: the raw cell value (may contain Pango markup, or be None)
+	@return: a comparable key (a tuple of int, Decimal, str)
+	'''
+	text = CellFormatReplacer.cell_to_input(cell)
+	try:
+		number = Decimal(text)
+	except (InvalidOperation, ValueError):
+		return (1, Decimal(0), natural_sort_key(text))
+	if not number.is_finite():  # treat literal "nan"/"inf" text as text
+		return (1, Decimal(0), natural_sort_key(text))
+	return (0, number, '')
 
 
 class TableViewObjectType(InsertedObjectTypeExtension):
@@ -842,16 +865,17 @@ class TableViewWidget(InsertedObjectWidget):
 
 	def sort_by_number_or_string(self, liststore, treeiter1, treeiter2, colid):
 		'''
-		Sort algorithm for sorting numbers correctly and putting 10 after 3.
-		This part can be improved in future to support also currencies, dates, floats, etc.
+		Sort algorithm for sorting numbers correctly (integers, negatives,
+		decimals and values of arbitrary length) and putting 10 after 3, while
+		text cells keep the natural string ordering.
 		:param liststore: model of treeview
 		:param treeiter1: treeiter 1
 		:param treeiter2: treeiter 2
 		:param colid: a column number
 		:return: -1 / first data is smaller than second, 0 / equality, 1 / else
 		'''
-		data1 = natural_sort_key(liststore.get_value(treeiter1, colid))
-		data2 = natural_sort_key(liststore.get_value(treeiter2, colid))
+		data1 = cell_sort_key(liststore.get_value(treeiter1, colid))
+		data2 = cell_sort_key(liststore.get_value(treeiter2, colid))
 		return (data1 > data2) - (data1 < data2) # python3 jargon for "cmp()"
 
 	def selection_info(self):
