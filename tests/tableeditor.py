@@ -554,7 +554,7 @@ class TestTableFunctions(tests.TestCase):
 		self.assertEqual(CellFormatReplacer.input_to_cell('__mark__ H_{2}O', with_pango=True),
 						 '<span background="yellow">mark</span> H<sub>2</sub>O')
 
-class TestTableColumnNegativeAndLargeNumbers(tests.TestCase):
+class TestTableColumnSorting(tests.TestCase):
 	'''Clicking table columns should sort large numbers and negative numbers numerically, not alphabetically'''
 	TEST_COLUMN_VALUES = [
 		'20480',
@@ -613,10 +613,8 @@ class TestTableColumnNegativeAndLargeNumbers(tests.TestCase):
 		values = ['2nd', '1st', '10', '3']
 		self.assertEqual(self._sorted_column(values), ['3', '10', '1st', '2nd'])
 
-
-class TestTableColumnCurrencies(tests.TestCase):
-	'''Clicking table columns should sort currency values numerically, not alphabetically'''
-	TEST_COLUMN_VALUES = [
+	#Currency focused tests
+	TEST_COLUMN_VALUES_CURRENCIES = [
 		'$300000',
 		'$1000000',
 		'€1.234,56',
@@ -629,10 +627,6 @@ class TestTableColumnCurrencies(tests.TestCase):
 		'text',
 	]
 
-	def _sorted_column(self, values, reverse=False):
-		from zim.plugins.tableeditor import cell_sort_key
-		return sorted(values, key=cell_sort_key, reverse=reverse)
-
 	def testParseCurrency(self):
 		from decimal import Decimal
 		self.assertEqual(parse_currency('$1.234,56'), Decimal('1234.56'))
@@ -644,9 +638,9 @@ class TestTableColumnCurrencies(tests.TestCase):
 		self.assertIsNone(parse_currency('1.23'))  # plain decimal without grouping is not a currency
 		self.assertIsNone(parse_currency('-1.000 EUR'))  # negatives not supported
 
-	def testAscendingTableColumn(self):
+	def testAscendingTableColumnCurrencies(self):
 		# currencies and plain numbers all sort numerically before text cells
-		result = self._sorted_column(self.TEST_COLUMN_VALUES)
+		result = self._sorted_column(self.TEST_COLUMN_VALUES_CURRENCIES)
 		# "1.42" < "5" < "€999" < "1.000 EUR" == "1000 €"
 		# < "€1.234,56" == "USD 1234.56" < "$300000" < "$1000000" < "text"
 		self.assertEqual(result, [
@@ -662,8 +656,8 @@ class TestTableColumnCurrencies(tests.TestCase):
 			'text',
 		])
 
-	def testDescendingTableColumn(self):
-		result = self._sorted_column(self.TEST_COLUMN_VALUES, reverse=True)
+	def testDescendingTableColumnCurrencies(self):
+		result = self._sorted_column(self.TEST_COLUMN_VALUES_CURRENCIES, reverse=True)
 		self.assertEqual(result, [
 			'text',
 			'$1000000',
