@@ -207,6 +207,9 @@ md_autolink_email_re = re.compile(_md_autolink_email_pattern + '$')
 
 md_code_span_pattern = r'(?<!`)(?P<code_ticks>`+)(?!`)(.+?)(?<!`)(?P=code_ticks)(?!`)'
 
+# Closing hashes count as heading markers only when separated by whitespace.
+MD_HEADING_PATTERN = r'^(\#{1,6})[ \t]+(\S.*?)(?:[ \t]+\#+)?[ \t]*$'
+
 # ---- Markdown Parser ----
 
 class MarkdownParser(object):
@@ -305,7 +308,7 @@ class MarkdownParser(object):
 			),
 			# ATX headings: # Heading
 			Rule(HEADING,
-				r'^(\#{1,6})[ \t]+(\S.*?)[ \t]*\#*[ \t]*$\n?',
+				MD_HEADING_PATTERN + r'\n?',
 				process=self.parse_heading
 			),
 			# GFM pipe table

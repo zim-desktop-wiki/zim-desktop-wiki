@@ -8,6 +8,7 @@ import weakref
 import logging
 
 import zim.formats
+from zim.formats.markdown import MD_HEADING_PATTERN
 
 from zim.parse.links import url_link_re, match_url_link
 
@@ -33,7 +34,7 @@ CURSOR_WIDGET = Gdk.Cursor.new_from_name(Gdk.Display.get_default(), 'default')
 
 # Regexes used for autoformatting
 heading_re = re.compile(r'^(={2,7})\s*(.*?)(\s=+)?$')
-md_heading_re = re.compile(r'^(\#{1,6})[ \t]+(\S.*?)[ \t]*\#*[ \t]*$')
+md_heading_re = re.compile(MD_HEADING_PATTERN)
 
 link_to_page_re = re.compile(r'''(
 	  [\w\.\-\(\)]*(?: :[\w\.\-\(\)]{2,} )+ (?: : | \#\w[\w_-]+)?

@@ -579,6 +579,17 @@ class TestNotebookMarkdown(TestNotebook):
 		TestNotebook.setUp(self, config=config)
 
 
+	def testSaveMarkdownHeadingWithLiteralHash(self):
+		page = self.notebook.get_page(Path('Language Notes'))
+		page.source_file.write('# C#\n\nOriginal text\n')
+		self.assertEqual(page.get_parsetree().get_heading_text(), 'C#')
+
+		page.parse('markdown', '\nUpdated text\n', append=True)
+		self.notebook.store_page(page)
+		self.assertIn('# C#\n', page.source_file.read())
+		self.assertIn('Updated text', page.source_file.read())
+
+
 @tests.slowTest
 class TestEndOfLine(tests.TestCase):
 
