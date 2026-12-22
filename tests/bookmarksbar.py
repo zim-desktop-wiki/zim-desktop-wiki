@@ -186,6 +186,35 @@ class TestBookmarksBar(tests.TestCase):
 		self.assertEqual(bar.paths, ['new path'] + list(new_paths[1:]))
 
 
+	def test_short_names_distinguish_duplicate_basenames(self):
+		first, second, other = 'Reading:Today', 'Work:Today', 'Archive:Yesterday'
+		self.uistate['show_full_page_name'] = False
+		bar = BookmarkBar(self.notebook, tests.MockObject(), self.uistate, get_page_func=lambda: None)
+
+		def labels():
+			return {button.zim_path: button.get_label() for button in bar.scrolledbox.get_scrolled_children()}
+
+		bar._add_new(first)
+		bar._add_new(other)
+		self.assertEqual(labels(), {first: 'Today', other: 'Yesterday'})
+
+		bar._add_new(second)
+		self.assertEqual(labels(), {first: 'Reading:Today', second: 'Work:Today', other: 'Yesterday'})
+
+		bar.paths_names[second] = 'Work notes'
+		bar.toggle_show_full_page_name()
+		self.assertEqual(labels(), {first: first, second: 'Work notes', other: other})
+		bar.toggle_show_full_page_name()
+		self.assertEqual(labels(), {first: 'Reading:Today', second: 'Work notes', other: 'Yesterday'})
+
+		button = next(button for button in bar.scrolledbox.get_scrolled_children() if button.zim_path == second)
+		bar.rename_bookmark(button)
+		self.assertEqual(labels()[second], 'Work:Today')
+		self.assertNotIn(second, bar.paths_names)
+
+		bar.delete(second)
+		self.assertEqual(labels(), {first: 'Today', other: 'Yesterday'})
+
 	def testPreferences(self):
 		'''Check preferences: full/short page names, save option,
 		max number of bookmarks.'''
