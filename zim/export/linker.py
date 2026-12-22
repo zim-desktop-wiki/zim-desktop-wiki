@@ -162,7 +162,12 @@ class ExportLinker(BaseLinker):
 			return ''
 		else:
 			url = self.page_object(path)
-			return url + '#' + href.anchor if href.anchor else url
+			if not href.anchor:
+				return url
+			elif url.startswith('#'):
+				return '#' + href.anchor # target page is in the same output file
+			else:
+				return url + '#' + href.anchor
 
 	def _link_file(self, link):
 		try:
