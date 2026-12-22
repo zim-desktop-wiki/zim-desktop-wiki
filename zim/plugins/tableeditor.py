@@ -192,11 +192,29 @@ class CellFormatReplacer:
 		return text
 
 
+# Recognizes a currency value: digits (with either US "1,234.56" or
+# European "1.234,56" grouping) optionally preceded or followed by a
+# currency symbol or an ISO 4217 code such as EUR.
+CURRENCY_SYMBOL = r'(?:[$\u00a2-\u00a5\u00a7\u20a0-\u20bf\u20db-\u20e9]|\u00d7)'
+CURRENCY_CODE = r'[A-Z]{3}'
+# one or more digit groups separated by "," or ".", e.g. "1,234.56", "1.234,56"
+NUMBER = r'\d+(?:[.,]\d{1,3})*'
+CURRENCY_RE = re.compile(
+	r'^\s*(?:%s|%s )\s*%s\s*$|' # e.g. "€999", "$ 1.234,56", "USD 1234.56"
+	r'^\s*%s\s*(?:%s|%s)\s*$|' # e.g. "1.234,56 EUR", "1,234.56 €"
+	r'^\s*%s\s*$' % ( # e.g. plain digits with grouping like "1,234,567"
+		CURRENCY_SYMBOL, CURRENCY_CODE, NUMBER,
+		NUMBER, CURRENCY_SYMBOL, CURRENCY_CODE,
+		NUMBER
+	))
+
+
 def cell_sort_key(cell):
 	'''
 	Build a sort key for a single table cell such that cells holding numbers
-	(integers, negatives, decimals and values of arbitrary length) are ordered
-	numerically before text cells, which keep the original natural string order.
+	(integers, negatives, decimals, currency values such as "$1.234,56" or
+	"USD 1.234,56", and values of arbitrary length) are ordered numerically
+	before text cells, which keep the original natural string order.
 
 	This keeps numeric table sorting out of the shared L{natural_sort_key}, whose
 	output is part of the index database schema and must not be changed.
@@ -208,10 +226,58 @@ def cell_sort_key(cell):
 	try:
 		number = Decimal(text)
 	except (InvalidOperation, ValueError):
-		return (1, Decimal(0), natural_sort_key(text))
-	if not number.is_finite():  # treat literal "nan"/"inf" text as text
+		number = parse_currency(text)
+	if number is None or not number.is_finite():
+		# treat literal "nan"/"inf" text or unrecognized text as text
 		return (1, Decimal(0), natural_sort_key(text))
 	return (0, number, '')
+
+
+def parse_currency(text):
+	'''
+	Parse a currency value such as "$1.234,56" or "USD 1.234,56" into a
+	L{Decimal}.
+
+	Accepts a currency symbol or ISO 4217 code either before or after the
+	number, and both US ("1,234.56") and European ("1.234,56") digit grouping.
+	Negative values are not supported.
+
+	@param text: the raw cell text
+	@return: a Decimal value, or None if the text is not a currency value
+	'''
+	if not CURRENCY_RE.match(text):
+		return None
+	# A currency is recognized by a symbol or an ISO 4217 code (e.g. "USD").
+	# A plain decimal such as "1.23" has no marker and is *not* a currency --
+	# bare decimals are handled by Decimal() directly in L{cell_sort_key} --
+	# whereas "USD 1234.56" is.  Bare integers (with or without grouping, e.g.
+	# "300000", "1.000") are accepted either way.
+	has_marker = bool(re.search('%s|%s' % (CURRENCY_SYMBOL, CURRENCY_CODE), text))
+	# strip the currency symbol/code and surrounding whitespace
+	digits = re.sub(r'[^0-9,.]', '', text)
+
+	# A separator ("," or ".") followed by a group of *exactly three* digits
+	# is a thousands separator; otherwise it is the decimal point.  With both
+	# separators present (e.g. "1.234,56" or "1,234.56") the one whose last
+	# occurrence is followed by a non-three-digit group is the decimal point.
+	decimal = None
+	for sep in (c for c in set(digits) if c in ',.'):
+		last = digits.rfind(sep)
+		if len(digits) - last - 1 != 3 and (decimal is None or last > digits.rfind(decimal)):
+			decimal = sep
+	if decimal is not None and not has_marker:
+		# a decimal number without a currency marker is not a currency value
+		return None
+	if decimal is None:
+		# only thousands separators (or none) -- drop them all
+		number = digits.replace(',', '').replace('.', '')
+	else:
+		grouping = '.' if decimal == ',' else ','
+		number = digits.replace(grouping, '').replace(decimal, '.')
+	try:
+		return Decimal(number)
+	except (InvalidOperation, ValueError):
+		return None
 
 
 class TableViewObjectType(InsertedObjectTypeExtension):
