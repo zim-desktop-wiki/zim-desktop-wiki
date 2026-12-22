@@ -248,10 +248,6 @@ def parse_currency(text):
 	if not CURRENCY_RE.match(text):
 		return None
 	# A currency is recognized by a symbol or an ISO 4217 code (e.g. "USD").
-	# A plain decimal such as "1.23" has no marker and is *not* a currency --
-	# bare decimals are handled by Decimal() directly in L{cell_sort_key} --
-	# whereas "USD 1234.56" is.  Bare integers (with or without grouping, e.g.
-	# "300000", "1.000") are accepted either way.
 	has_marker = bool(re.search('%s|%s' % (CURRENCY_SYMBOL, CURRENCY_CODE), text))
 	# strip the currency symbol/code and surrounding whitespace
 	digits = re.sub(r'[^0-9,.]', '', text)
@@ -1122,7 +1118,7 @@ class TableViewWidget(InsertedObjectWidget):
 	def sort_by_number_or_string(self, liststore, treeiter1, treeiter2, colid):
 		'''
 		Sort algorithm for sorting numbers correctly and putting 10 after 3.
-		This part can be improved in future to support also currencies, dates, etc.
+		This part can be improved in future to support dates, etc.
 		:param liststore: model of treeview
 		:param treeiter1: treeiter 1
 		:param treeiter2: treeiter 2
