@@ -1055,9 +1055,8 @@ class TableViewWidget(InsertedObjectWidget):
 
 	def sort_by_number_or_string(self, liststore, treeiter1, treeiter2, colid):
 		'''
-		Sort algorithm for sorting numbers correctly (integers, negatives,
-		decimals and values of arbitrary length) and putting 10 after 3, while
-		text cells keep the natural string ordering.
+		Sort algorithm for sorting numbers correctly and putting 10 after 3.
+		This part can be improved in future to support also currencies, dates, etc.
 		:param liststore: model of treeview
 		:param treeiter1: treeiter 1
 		:param treeiter2: treeiter 2
