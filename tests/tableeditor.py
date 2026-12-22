@@ -562,8 +562,12 @@ class TestTableColumnNegativeAndLargeNumbers(tests.TestCase):
 		'-1',
 		'-200000',
 		'1.42',
+		'300000',
 		'100900000000000000000000000000000000000000000000000000000000000000000',
 		'5924.995',
+		'1000000',
+		'1000000.49',
+		'300000.49'
 	]
 
 	def _sorted_column(self, values, reverse=False):
@@ -578,6 +582,10 @@ class TestTableColumnNegativeAndLargeNumbers(tests.TestCase):
 			'5924.995',
 			'20480',
 			'40960',
+			'300000',
+			'300000.49',
+			'1000000',
+			'1000000.49',
 			'100900000000000000000000000000000000000000000000000000000000000000000',
 		]
 		result = self._sorted_column(self.TEST_COLUMN_VALUES)
@@ -586,6 +594,10 @@ class TestTableColumnNegativeAndLargeNumbers(tests.TestCase):
 	def testDescendingTableColumn(self):
 		expected = [
 			'100900000000000000000000000000000000000000000000000000000000000000000',
+			'1000000.49',
+			'1000000',
+			'300000.49',
+			'300000',
 			'40960',
 			'20480',
 			'5924.995',
@@ -597,5 +609,7 @@ class TestTableColumnNegativeAndLargeNumbers(tests.TestCase):
 		self.assertEqual(result, expected)
 
 	def testMixedTextAndNumberCells(self):
+		#TODO: add currencies as a test someday if they get implemented for sorting
+		#i.e: $300000 and $1000000 expose issues in sorting from natural sort because they exceed default padding
 		values = ['2nd', '1st', '10', '3']
 		self.assertEqual(self._sorted_column(values), ['3', '10', '1st', '2nd'])
