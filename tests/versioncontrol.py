@@ -459,6 +459,14 @@ class TestGit(VersionControlBackendTests, tests.TestCase):
 # 1 files changed, 3 insertions(+), 0 deletions(-)
 # create mode 100644 foo/bar/baz.txt
 
+		# A concurrent write can leave a temporary file until the final rename.
+		for tmp in (root.file('top.txt.zim-new~'), folder.file('baz.txt.zim-new~')):
+			with open(tmp.path, 'w', encoding='utf-8') as stream:
+				stream.write('temporary content')
+		vcs.stage()
+		self.assertEqual(vcs.pipe(['diff', '--cached', '--name-only']), [])
+		self.assertFalse(vcs.is_modified())
+
 		# git plugin doesnt support this atm
 		#self.assertRaises(NoChangesError, vcs.commit_version, 'test 1')
 
