@@ -341,10 +341,34 @@ Some content here
 
 		self.assertEqual(proxy.title, 'This is a heading with formatting')
 		self.assertEqual(proxy.heading, 'This is a <b>heading</b> with <u>formatting</u>')
-		self.assertIsInstance(proxy.body, str)
-		self.assertTrue(proxy.body.startswith('<p>'))
-		self.assertIsInstance(proxy.content, str)
-		self.assertTrue(proxy.content.startswith('<h1>'))
+		self.assertEqual(proxy.body, '<p>\nSome content here\n</p>\n')
+		self.assertEqual(proxy.content, '''\
+<h1>This is a <b>heading</b> with <u>formatting</u><a id="this-is-a-heading-with-formatting" class="h_anchor"></a></h1>
+<br>
+<p>
+Some content here
+</p>
+''')
+
+
+class TestPageProxyWithoutHeading(tests.TestCase):
+
+	CONTENT = {
+		'test': 'Some content here\n'
+	}
+
+	def runTest(self):
+		from zim.formats import StubLinker
+		notebook = self.setUpNotebook(content=self.CONTENT)
+		page = notebook.get_page(Path('test'))
+		dumper = get_format('html').Dumper()
+		linker = StubLinker()
+		proxy = PageProxy(notebook, page, dumper, linker)
+
+		self.assertEqual(proxy.title, 'test')
+		self.assertEqual(proxy.heading, '')
+		self.assertEqual(proxy.body, '<p>\nSome content here\n</p>\n')
+		self.assertEqual(proxy.content, '<p>\nSome content here\n</p>\n')
 
 
 class TestPageProxyWithEmptyPage(tests.TestCase):
@@ -365,8 +389,8 @@ class TestPageProxyWithEmptyPage(tests.TestCase):
 
 		self.assertEqual(proxy.title, 'test')
 		self.assertEqual(proxy.heading, '')
-		self.assertIsInstance(proxy.body, str)
-		self.assertIsInstance(proxy.content, str)
+		self.assertEqual(proxy.body, '')
+		self.assertEqual(proxy.content, '')
 
 
 
