@@ -62,6 +62,9 @@ def delete_file(widget, file):
 		# T: text in confirmation dialog on deleting a file
 	if dialog.run():
 		TrashHelper().trash(file)
+		if widget is not None:
+			widget.refresh()
+			widget.emit('folder-changed')
 
 
 def rename_file(widget, file):
@@ -83,6 +86,9 @@ def rename_file(widget, file):
 	if dialog.run() == Gtk.ResponseType.OK:
 		if file.path != dialog.new_file:
 			file.moveto(dialog.new_file)
+			if widget is not None:
+				widget.refresh()
+				widget.emit('folder-changed')
 
 
 def render_file_icon(widget, size):
@@ -504,6 +510,7 @@ class FileBrowserIconView(Gtk.IconView):
 			file.moveto(newfile)
 
 		self.refresh()
+		self.emit('folder-changed')
 
 	def _copy_files(self, files):
 		for file in files:
@@ -511,3 +518,4 @@ class FileBrowserIconView(Gtk.IconView):
 			file.copyto(newfile)
 
 		self.refresh()
+		self.emit('folder-changed')

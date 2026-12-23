@@ -8,9 +8,16 @@
 import tests
 
 import time
+import types
 import hashlib
 
+from gi.repository import Gdk
+
+from zim.config.dicts import ConfigDict
+from zim.gui.clipboard import pack_urilist
 from zim.newfs import LocalFile, LocalFolder
+
+from zim.plugins.attachmentbrowser import AttachmentBrowserPluginWidget
 
 from zim.plugins.attachmentbrowser.thumbnailer import *
 from zim.plugins.attachmentbrowser.filebrowser import FileBrowserIconView
@@ -238,6 +245,123 @@ class TestFileBrowserIconView(tests.TestCase):
 			iconview._on_check_thumbnail_queue()
 
 		iconview.teardown_folder()
+
+
+@tests.slowTest
+class TestFileBrowserPlaceholder(tests.TestCase):
+	'''Test drag & drop onto the "No attachments" placeholder
+
+	See https://github.com/zim-wiki/zim-desktop-wiki/issues/2609
+	'''
+
+	def makeWidget(self, folder):
+		preferences = ConfigDict()
+		preferences.setdefault('use_thumbnails', False)
+		preferences.setdefault('thumbnail_svg', False)
+
+		extension = types.SimpleNamespace(uistate=ConfigDict())
+		widget = AttachmentBrowserPluginWidget(extension, tests.MockObject(), preferences)
+		widget.set_folder(folder)
+		return widget
+
+	def getPlaceholder(self, widget):
+		return widget._stack.get_child_by_name('placeholder')
+
+	def dropOnPlaceholder(self, widget, uris, action):
+		placeholder = self.getPlaceholder(widget)
+		target = tests.MockObject(return_values={'name': 'text/uri-list'})
+		selectiondata = tests.MockObject(return_values={
+			'get_target': target,
+			'get_data': pack_urilist(uris),
+		})
+		dragcontext = tests.MockObject(return_values={'get_selected_action': action})
+
+		# Simulate drag and drop
+		widget.iconview.on_drag_data_received(placeholder, dragcontext, 0, 0, selectiondata, 0, 0)
+
+	def testPlaceholderIsDragDestination(self):
+		folder = self.setUpFolder(mock=tests.MOCK_ALWAYS_REAL)
+		widget = self.makeWidget(folder)
+
+		# Empty folder shows the "No attachments" placeholder
+		self.assertEqual(len(widget.iconview.get_model()), 0, 
+		                 "Attachment browser not starting from empty")
+		self.assertEqual(widget._stack.get_visible_child_name(), 'placeholder',
+		                 "Attachment browser placeholder panel not found")
+
+		placeholder = self.getPlaceholder(widget)
+		self.assertIsNotNone(placeholder.drag_dest_get_target_list(), 
+		                     "Attachment browser placeholder panel not initialized")
+
+	def testDropOnPlaceholderCopiesFile(self):
+		src_dir = self.setUpFolder(name='source', mock=tests.MOCK_ALWAYS_REAL)
+		src_file = src_dir.file('file1.txt')
+		src_file.write('Content 123\n')
+
+		folder = self.setUpFolder(mock=tests.MOCK_ALWAYS_REAL)
+		widget = self.makeWidget(folder)
+		self.assertEqual(len(widget.iconview.get_model()), 0, 
+		                 "Attachment browser not starting from empty")
+
+		changes = []
+		widget.iconview.connect('folder-changed', lambda *a: changes.append(a))
+
+		self.dropOnPlaceholder(widget, [src_file.uri], Gdk.DragAction.COPY)
+
+		dst_file = folder.file('file1.txt')
+		self.assertTrue(dst_file.exists(), "File copy failed")
+		self.assertEqual(dst_file.read().rstrip('\n'), 'Content 123', 
+		                 "File content not as expected")
+		self.assertTrue(src_file.exists(), "File not found") # COPY keeps the source file
+		self.assertEqual(len(widget.iconview.get_model()), 1, 
+		                 "Expected 1 file in attachment folder")
+		self.assertEqual(widget._stack.get_visible_child_name(), 'iconview',
+		                 "UI did not update to show files after copy")
+		self.assertTrue(changes, 'folder-changed was not emitted')
+
+	def testDropOnPlaceholderMovesFile(self):
+		src_dir = self.setUpFolder(name='source', mock=tests.MOCK_ALWAYS_REAL)
+		src_file = src_dir.file('file1.txt')
+		src_file.write('Content 123\n')
+
+		folder = self.setUpFolder(mock=tests.MOCK_ALWAYS_REAL)
+		widget = self.makeWidget(folder)
+		self.assertEqual(len(widget.iconview.get_model()), 0, 
+		                 "Attachment browser not starting from empty")
+
+		self.dropOnPlaceholder(widget, [src_file.uri], Gdk.DragAction.MOVE)
+
+		self.assertFalse(src_file.exists(), "File should not exist") # MOVE removes the source file
+		dst_file = folder.file('file1.txt')
+		self.assertTrue(dst_file.exists(), "Failure to copy test file")
+		self.assertEqual(dst_file.read().rstrip('\n'), 'Content 123', 
+		                 "File content not as expected")
+		self.assertEqual(len(widget.iconview.get_model()), 1, 
+		                 "Expected 1 file in attachment folder")
+		self.assertEqual(widget._stack.get_visible_child_name(), 'iconview',
+		                 "UI did not update to show files after copy")
+
+	def testDropOnPlaceholderMultipleFiles(self):
+		src_dir = self.setUpFolder(name='source', mock=tests.MOCK_ALWAYS_REAL)
+		src_files = []
+		for name in ('file1.txt', 'file2.txt'):
+			file = src_dir.file(name)
+			file.write(name + '\n')
+			src_files.append(file)
+
+		folder = self.setUpFolder(mock=tests.MOCK_ALWAYS_REAL)
+		widget = self.makeWidget(folder)
+		self.assertEqual(len(widget.iconview.get_model()), 0, 
+		                 "Attachment browser not starting from empty")
+
+		self.dropOnPlaceholder(widget, [f.uri for f in src_files], Gdk.DragAction.COPY)
+
+		for name in ('file1.txt', 'file2.txt'):
+			self.assertTrue(folder.file(name).exists(), f"File not found: {name}")
+		self.assertEqual(len(widget.iconview.get_model()), 2,
+		                 "Expected 2 files in attachment folder")
+		self.assertEqual(widget._stack.get_visible_child_name(), 'iconview',
+		                "UI did not update to show files after copy")
 
 
 ## Plugin & extention objects are loaded in generic "plugins" test ##
