@@ -32,6 +32,17 @@ class TestQuickNotePlugin(tests.TestCase):
 		result = start.get_text(end)
 		self.assertIn(text, result)
 
+	def testAutomaticTitle(self):
+		for line, title in (
+			('Plan A = B = C', 'Plan A = B = C'),
+			('====== A = B ======', 'A = B'),
+			('=== Heading ===', 'Heading'),
+		):
+			with self.subTest(line=line):
+				dialog = QuickNoteDialog(None, text=line + '\nSecond line')
+				self.addCleanup(dialog.destroy)
+				self.assertEqual(dialog.form['basename'], title)
+
 	def testMain(self):
 		# Text on commandline
 		text = 'foo bar baz\ndus 123'
