@@ -4057,6 +4057,34 @@ If the Pillow fallback works, images should be displayed below, with the right o
 		# No assert, just test it runs without errors / warnings
 
 
+def _animated_webp_supported():
+	'''True if this platform's GdkPixbuf can animate a WebP file.
+
+	Some distros (e.g. Ubuntu 22.04) ship a WebP GdkPixbuf loader that
+	only decodes *static* WebP, where ``PixbufAnimation.new_from_file``
+	fails or returns a static image, so animated WebP cannot be shown.
+	Treat that as a platform capability and skip the test there,
+	mirroring the ``PIL`` skip guard used by the classes above.
+	'''
+	if not PIL:
+		return False
+	import os
+	import tempfile
+	try:
+		from PIL import Image
+		from gi.repository import GdkPixbuf
+		with tempfile.TemporaryDirectory() as dir:
+			path = os.path.join(dir, 'animated.webp')
+			red = Image.new('RGB', (10, 10), (255, 0, 0))
+			green = Image.new('RGB', (10, 10), (0, 255, 0))
+			red.save(path, format='WEBP', save_all=True,
+					 append_images=[green], duration=100)
+			anim = GdkPixbuf.PixbufAnimation.new_from_file(path)
+		return not anim.is_static_image()
+	except Exception:
+		return False
+
+
 @tests.skipUnless(PIL, 'PIL library not available')
 class TestAnimatedImages(tests.TestCase):
 	'''Tests for animated image (GIF / animated WebP) support'''
@@ -4098,6 +4126,8 @@ class TestAnimatedImages(tests.TestCase):
 		self.assertEqual(anchor.attrib['width'], '64')
 		self.assertTrue(anchor.is_inline)
 
+	@tests.skipUnless(_animated_webp_supported(),
+		'GdkPixbuf does not support animated WebP on this platform')
 	def testAnimatedWebpUsesAnimationAnchor(self):
 		notebook, page, buffer, iter, anchor = self.insert_animated_image('WEBP', 'webp')
 		self.assertIsInstance(anchor, AnimatedImageAnchor)
