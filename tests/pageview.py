@@ -2201,6 +2201,9 @@ class TestDoEndOfLine(tests.TestCase, TextBufferTestCaseMixin):
 		try:
 			self.assertInsertNewLine('## Foo ##', '<h level="2">Foo\n</h>')
 			self.assertInsertNewLine('# Foo #', '<h level="1">Foo\n</h>')
+			self.assertInsertNewLine('# C#', '<h level="1">C#\n</h>')
+			self.assertInsertNewLine('## Topic##', '<h level="2">Topic##\n</h>')
+			self.assertInsertNewLine('# C# ###', '<h level="1">C#\n</h>')
 		finally:
 			self.buffer.notebook = None
 

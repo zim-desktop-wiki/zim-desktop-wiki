@@ -1162,6 +1162,25 @@ class TestMarkdownNativeFormat(tests.TestCase, TestFormatMixin):
 		self.assertIn('<h level="2">Heading 2\n</h>', xml)
 		self.assertIn('<h level="3">Heading 3\n</h>', xml)
 
+	def testHeadingTrailingHashes(self):
+		parser = self.format.Parser()
+		dumper = self.format.Dumper()
+		for source, heading, expected in (
+			('# C#\n', 'C#', '# C#\n'),
+			('## Topic##\n', 'Topic##', '## Topic##\n'),
+			('###### Tag#  \n', 'Tag#', '###### Tag#\n'),
+			('# C# ###\n', 'C#', '# C#\n'),
+			('## Heading ##\n', 'Heading', '## Heading\n'),
+			('### Heading\t#  \n', 'Heading', '### Heading\n'),
+			('# Release #42\n', 'Release #42', '# Release #42\n'),
+		):
+			with self.subTest(source=source):
+				tree = parser.parse(source)
+				self.assertEqual(tree.get_heading_text(), heading)
+				output = ''.join(dumper.dump(tree))
+				self.assertEqual(output, expected)
+				self.assertEqual(parser.parse(output).tostring(), tree.tostring())
+
 	def testParseTripleAsteriskStrongEmphasis(self):
 		markdown = 'An ***example***\n'
 		parser = self.format.Parser()
