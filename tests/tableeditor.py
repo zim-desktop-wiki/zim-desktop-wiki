@@ -553,3 +553,120 @@ class TestTableFunctions(tests.TestCase):
 		self.assertEqual(CellFormatReplacer.cell_to_input('H<sub>2</sub>O', with_pango=True), 'H_{2}O')
 		self.assertEqual(CellFormatReplacer.input_to_cell('__mark__ H_{2}O', with_pango=True),
 						 '<span background="yellow">mark</span> H<sub>2</sub>O')
+
+class TestTableColumnSorting(tests.TestCase):
+	'''Clicking table columns should sort large numbers and negative numbers numerically, not alphabetically'''
+	TEST_COLUMN_VALUES = [
+		'20480',
+		'40960',
+		'-1',
+		'-200000',
+		'1.42',
+		'300000',
+		'100900000000000000000000000000000000000000000000000000000000000000000',
+		'5924.995',
+		'1000000',
+		'1000000.49',
+		'300000.49'
+	]
+
+	def _sorted_column(self, values, reverse=False):
+		from zim.plugins.tableeditor import cell_sort_key
+		return sorted(values, key=cell_sort_key, reverse=reverse)
+
+	def testAscendingTableColumn(self):
+		expected = [
+			'-200000',
+			'-1',
+			'1.42',
+			'5924.995',
+			'20480',
+			'40960',
+			'300000',
+			'300000.49',
+			'1000000',
+			'1000000.49',
+			'100900000000000000000000000000000000000000000000000000000000000000000',
+		]
+		result = self._sorted_column(self.TEST_COLUMN_VALUES)
+		self.assertEqual(result, expected)
+
+	def testDescendingTableColumn(self):
+		expected = [
+			'100900000000000000000000000000000000000000000000000000000000000000000',
+			'1000000.49',
+			'1000000',
+			'300000.49',
+			'300000',
+			'40960',
+			'20480',
+			'5924.995',
+			'1.42',
+			'-1',
+			'-200000',
+		]
+		result = self._sorted_column(self.TEST_COLUMN_VALUES, reverse=True)
+		self.assertEqual(result, expected)
+
+	def testMixedTextAndNumberCells(self):
+		# currencies are covered separately in TestTableColumnCurrencies
+		values = ['2nd', '1st', '10', '3']
+		self.assertEqual(self._sorted_column(values), ['3', '10', '1st', '2nd'])
+
+	#Currency focused tests
+	TEST_COLUMN_VALUES_CURRENCIES = [
+		'$300000',
+		'$1000000',
+		'€1.234,56',
+		'USD 1234.56',
+		'1.000 EUR',
+		'5',
+		'1.42',
+		'€999',
+		'1000 €',
+		'text',
+	]
+
+	def testParseCurrency(self):
+		from decimal import Decimal
+		self.assertEqual(parse_currency('$1.234,56'), Decimal('1234.56'))
+		self.assertEqual(parse_currency('USD 1234.56'), Decimal('1234.56'))
+		self.assertEqual(parse_currency('1.000 EUR'), Decimal('1000'))
+		self.assertEqual(parse_currency('€999'), Decimal('999'))
+		self.assertEqual(parse_currency('300000'), Decimal('300000'))
+		self.assertIsNone(parse_currency('text'))
+		self.assertIsNone(parse_currency('1.23'))  # plain decimal without grouping is not a currency
+		self.assertIsNone(parse_currency('-1.000 EUR'))  # negatives not supported
+
+	def testAscendingTableColumnCurrencies(self):
+		# currencies and plain numbers all sort numerically before text cells
+		result = self._sorted_column(self.TEST_COLUMN_VALUES_CURRENCIES)
+		# "1.42" < "5" < "€999" < "1.000 EUR" == "1000 €"
+		# < "€1.234,56" == "USD 1234.56" < "$300000" < "$1000000" < "text"
+		self.assertEqual(result, [
+			'1.42',
+			'5',
+			'€999',
+			'1.000 EUR',
+			'1000 €',
+			'€1.234,56',
+			'USD 1234.56',
+			'$300000',
+			'$1000000',
+			'text',
+		])
+
+	def testDescendingTableColumnCurrencies(self):
+		result = self._sorted_column(self.TEST_COLUMN_VALUES_CURRENCIES, reverse=True)
+		self.assertEqual(result, [
+			'text',
+			'$1000000',
+			'$300000',
+			'€1.234,56',
+			'USD 1234.56',
+			'1.000 EUR',
+			'1000 €',
+			'€999',
+			'5',
+			'1.42',
+		])
