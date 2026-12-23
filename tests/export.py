@@ -142,7 +142,7 @@ class TestSingleFileLayout(tests.TestCase):
 
 class TestLinker(tests.TestCase):
 
-	def runTest(self):
+	def testMultiFileLayout(self):
 		notebook = self.setUpNotebook(content=('foo', 'bar', 'foo:bar',))
 		folder = self.setUpFolder('layout')
 
@@ -158,6 +158,8 @@ class TestLinker(tests.TestCase):
 		self.assertEqual(linker.link('dus'), './dus.html')
 		self.assertEqual(linker.link('#heading'), '#heading')
 		self.assertEqual(linker.link('dus#heading'), './dus.html#heading')
+		self.assertEqual(linker.link('foo:bar'), '#foo:bar')
+		self.assertEqual(linker.link('foo:bar#heading'), '#heading')
 		self.assertEqual(linker.link('./dus.pdf'), './bar/dus.pdf')
 		self.assertEqual(linker.link('../dus.pdf'), './dus.pdf')
 		self.assertEqual(linker.link('../../dus.pdf'), '../dus.pdf')
@@ -189,6 +191,20 @@ class TestLinker(tests.TestCase):
 		href = interwiki_link('foo?Ideas:Task List')
 		self.assertIsNotNone(href)
 		self.assertEqual(linker.link('foo?Ideas:Task List'), uri + '/Ideas/Task_List.txt')
+
+	def testSingleFileLayout(self):
+		notebook = self.setUpNotebook(content=('foo', 'foo:bar', 'foo:dus'))
+		output = self.setUpFolder('layout').file('page.html')
+
+		linker = ExportLinker(notebook, SingleFileLayout(output, page=Path('foo')),
+			source=Path('foo:bar'), output=output, usebase=True
+		)
+
+		self.assertEqual(linker.link('#heading'), '#heading')
+		for page in ('foo', 'foo:bar', 'foo:dus'):
+			# All pages are in the same file, so only one anchor in the link
+			self.assertEqual(linker.link(page), '#' + page)
+			self.assertEqual(linker.link(page + '#heading'), '#heading')
 
 
 
