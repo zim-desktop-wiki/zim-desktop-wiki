@@ -301,6 +301,19 @@ class TestPagesView(tests.TestCase):
 		self.assertEqual([p.name for p in pages.match_all_pages_by_words(['and', 'ild'])],
 			['Foo:Child1:GrandChild1', 'Foo:Child1:GrandChild2'])
 
+	def testMatchAllPagesByWordsUnicode(self):
+		# Regression test for issue #2871
+		notebook = self.setUpNotebook(content=('testnote:ünote:Änote',))
+		pages = notebook.pages
+		for words in (['üno', 'Äno'], ['üno', 'äno'], ['ÜNO', 'ÄNO'], ['Äno', 'testn']):
+			self.assertEqual([p.name for p in pages.match_all_pages_by_words(words)],
+				['testnote:ünote:Änote'])
+		self.assertEqual([p.name for p in pages.match_all_pages_by_words(['ÜNO'])],
+			['testnote:ünote', 'testnote:ünote:Änote'])
+		self.assertEqual([p.name for p in pages.match_all_pages_by_words(['ÜNO'], limit=1)],
+			['testnote:ünote'])
+		self.assertEqual([p.name for p in pages.match_all_pages_by_words(['üno', 'Öno'])], [])
+
 
 from zim.notebook.index.tags import TagsIndexer, TagsView, IndexTag, \
 		TaggedPagesTreeModelMixin, TagsTreeModelMixin

@@ -5,6 +5,7 @@
 from datetime import datetime
 from typing import Generator, Optional
 
+import itertools
 import sqlite3
 import logging
 
@@ -587,18 +588,13 @@ class PagesView(IndexView):
 
 	def match_all_pages_by_words(self, words: list, limit: int = 10) -> Generator[PageIndexRecord, None, None]:
 		'''Like C{match_all_pages()}, except it performs a search based on multiple words'''
-
-		query_fragments = ['SELECT * FROM pages WHERE 1']
-		query_parameters = []
-
-		for w in words:
-			query_fragments.append("AND name LIKE ?")
-			query_parameters.append("%%%s%%" % w.lower())
-
-		query_fragments.append('ORDER BY length(name), sortkey, name LIMIT ?')
-		query_parameters.append(limit)
-
-		for row in self.db.execute(" ".join(query_fragments), query_parameters):
+		# The LIKE keyword does not handle unicode case-insensitivity
+		# and there is no lower case column for the full name,
+		# therefore we need python lower() to do the job
+		words = [w.lower() for w in words]
+		rows = self.db.execute('SELECT * FROM pages ORDER BY length(name), sortkey, name')
+		matches = (row for row in rows if all(w in row['name'].lower() for w in words))
+		for row in itertools.islice(matches, limit):
 			yield PageIndexRecord(row)
 
 	def walk(self, path: Optional[Path] = None) -> Generator[PageIndexRecord, None, None]:
