@@ -314,6 +314,11 @@ class TestPagesView(tests.TestCase):
 			['testnote:ünote'])
 		self.assertEqual([p.name for p in pages.match_all_pages_by_words(['üno', 'Öno'])], [])
 
+		# Mixed case unicode characters match when typed the same
+		notebook = self.setUpNotebook(name='mixed', content=('Test:Äöno',))
+		self.assertEqual([p.name for p in notebook.pages.match_all_pages_by_words(['test', 'Äöno'])],
+			['Test:Äöno'])
+
 
 from zim.notebook.index.tags import TagsIndexer, TagsView, IndexTag, \
 		TaggedPagesTreeModelMixin, TagsTreeModelMixin
