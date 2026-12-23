@@ -592,8 +592,15 @@ class PagesView(IndexView):
 		query_parameters = []
 
 		for w in words:
-			query_fragments.append("AND name LIKE ?")
-			query_parameters.append("%%%s%%" % w.lower())
+			if w.isascii():
+				query_fragments.append("AND name LIKE ?")
+				query_parameters.append("%%%s%%" % w.lower())
+			else:
+				# The LIKE keyword does not handle unicode case-insensitivity
+				# and there is no lower case column for the full name, therefore
+				# try variants. This does not match all combinations of mixed case
+				query_fragments.append("AND (name LIKE ? OR name LIKE ? OR name LIKE ?)")
+				query_parameters.extend("%%%s%%" % v for v in (w.lower(), w.upper(), w))
 
 		query_fragments.append('ORDER BY length(name), sortkey, name LIMIT ?')
 		query_parameters.append(limit)
