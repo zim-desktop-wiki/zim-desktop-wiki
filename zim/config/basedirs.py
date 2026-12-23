@@ -20,13 +20,13 @@ def _get_environ_folder(value: str|None, default: str):
 		try:
 			return LocalFolder(value.strip())
 		except:
-			logger.warning("Invalid folder in XDG environ: %s", p)
+			logger.warning("Invalid folder in XDG environ: %s", value)
 
 	# Fallback if no value or folder object failed
 	try:
 		return LocalFolder(default)
 	except:
-		logger.warning("Invalid folder in XDG environ: %s", p)
+		logger.warning("Invalid folder in XDG environ: %s", default)
 
 
 def _split_environ_dir_list(value: str|None, default: tuple):

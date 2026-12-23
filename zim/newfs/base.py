@@ -449,7 +449,7 @@ class FSObjectBase(FilePath, metaclass=FSObjectMeta):
 		raise NotImplementedError
 
 	def _moveto(self, other):
-		logger.debug('Cross FS type move %s --> %s', (self, other))
+		logger.debug('Cross FS type move %s --> %s', self, other)
 		self._copyto(other)
 		self.remove()
 		return other
