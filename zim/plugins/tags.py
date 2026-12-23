@@ -12,7 +12,7 @@ import logging
 from functools import partial
 
 from zim.plugins import PluginClass
-from zim.signals import ConnectorMixin
+from zim.signals import ConnectorMixin, DelayedCallback
 from zim.plugins.pageindex import PageTreeStore, PageTreeStoreBase, PageTreeView, \
 	NAME_COL, PATH_COL, EXISTS_COL, STYLE_COL, WEIGHT_COL, N_CHILD_COL, TIP_COL
 from zim.notebook import Path
@@ -375,9 +375,12 @@ class TagCloudWidget(ConnectorMixin, Gtk.TextView):
 		'''Connect to an Index object'''
 		self.disconnect_index() # just to be sure
 		self.index = index
+		# Each update rebuilds the cloud and reloads the page tree, so do this
+		# once when a page adds or removes several tags
+		callback = DelayedCallback(10, self._on_tags_changed)
 		self.connectto_all(self.index.update_iter.tags, (
-			('tag-row-inserted', self._update),
-			('tag-row-deleted', self._update),
+			('tag-row-inserted', callback),
+			('tag-row-deleted', callback),
 		))
 		self._update()
 
@@ -387,6 +390,7 @@ class TagCloudWidget(ConnectorMixin, Gtk.TextView):
 		'''
 		if self.index is not None:
 			self.disconnect_from(self.index.update_iter.tags)
+			self.index = None
 		self._clear()
 
 	def get_tag_filter(self):
@@ -405,7 +409,11 @@ class TagCloudWidget(ConnectorMixin, Gtk.TextView):
 		buffer = self.get_buffer()
 		buffer.delete(*buffer.get_bounds())
 
-	def _update(self, *a):
+	def _on_tags_changed(self, *a):
+		if self.index is not None: # can be disconnected in the mean time
+			self._update()
+
+	def _update(self):
 		'''Update the cloud to show only tags that share a set of pages
 		with the selected tags.'''
 		tagview = TagsView.new_from_index(self.index)
