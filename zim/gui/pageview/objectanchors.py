@@ -4,10 +4,11 @@ import weakref
 
 from gi.repository import GObject
 from gi.repository import Gtk
+from gi.repository import GdkPixbuf
 
 from zim.gui.insertedobjects import InsertedObjectWidget
 
-from .constants import LINE, OBJECT
+from .constants import LINE, OBJECT, IMAGE
 from .find import PluginInsertedObjectFindMixin
 
 
@@ -87,4 +88,30 @@ class PluginInsertedObjectAnchor(PluginInsertedObjectFindMixin, InsertedObjectAn
 		if data is not None:
 			builder.data(data)
 		builder.end(OBJECT)
+
+
+class AnimatedImageAnchor(InsertedObjectAnchor):
+	'''Anchor for animated images (GIF, WebP) that renders as a playing animation.'''
+
+	is_inline = True
+
+	def __init__(self, file, attrib):
+		GObject.GObject.__init__(self)
+		self.file = file
+		self.attrib = attrib
+		self.objectmodel = None
+		self.widgets = weakref.WeakSet()
+
+	def create_widget(self):
+		animation = GdkPixbuf.PixbufAnimation.new_from_file(self.file.path)
+		image = Gtk.Image.new_from_animation(animation)
+		widget = InsertedObjectWidget('inline')
+		widget.expand = False
+		self.widgets.add(widget)
+		widget.add(image)
+		return widget
+
+	def dump(self, builder):
+		builder.start(IMAGE, self.attrib)
+		builder.end(IMAGE)
 
