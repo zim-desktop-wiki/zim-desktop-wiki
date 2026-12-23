@@ -39,6 +39,7 @@ import logging
 
 from gi.repository import Gtk
 from gi.repository import GObject
+from gi.repository import Gdk
 
 
 from zim.plugins import PluginClass
@@ -46,6 +47,7 @@ from zim.actions import toggle_action
 
 from zim.gui.pageview import PageViewExtension
 from zim.gui.applications import open_folder_prompt_create
+from zim.gui.clipboard import URI_TARGETS
 
 from zim.gui.widgets import RIGHT_PANE, PANE_POSITIONS, \
 	IconButton, ScrolledWindow, StatusPage, \
@@ -141,10 +143,23 @@ class AttachmentBrowserPluginWidget(Gtk.Box, WindowSidePaneWidget):
 		self._close_button = None
 
 		self.iconview = FileBrowserIconView(opener, self.icon_size)
+
+		# The placeholder is shown when the page has no attachments;
+		# make it a Drag and Drop target too, otherwise files cannot be dropped
+		# onto an empty pane (only the iconview accepted drops)
+		placeholder = StatusPage('folder-symbolic', _('No attachments')) # T: placeholder label for sidepane
+		# Match the FileBrowser so files dropped onto the empty pane are handled the same
+		placeholder.drag_dest_set(
+			Gtk.DestDefaults.ALL,
+			[Gtk.TargetEntry.new(*t) for t in URI_TARGETS],
+			Gdk.DragAction.COPY | Gdk.DragAction.MOVE,
+		)
+		placeholder.connect('drag-data-received', self.iconview.on_drag_data_received)
+
 		self._stack = Gtk.Stack()
 		for name, widget in (
 			('iconview', ScrolledWindow(self.iconview, shadow=Gtk.ShadowType.NONE)),
-			('placeholder', StatusPage('folder-symbolic', _('No attachments'))), # T: placeholder label for sidepane
+			('placeholder', placeholder),
 		):
 			widget.show_all()
 			self._stack.add_named(widget, name)
