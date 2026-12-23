@@ -145,12 +145,10 @@ class AttachmentBrowserPluginWidget(Gtk.Box, WindowSidePaneWidget):
 		self.iconview = FileBrowserIconView(opener, self.icon_size)
 
 		# The placeholder is shown when the page has no attachments;
-		# make it a DnD target too, otherwise files cannot be dropped
+		# make it a Drag and Drop target too, otherwise files cannot be dropped
 		# onto an empty pane (only the iconview accepted drops)
 		placeholder = StatusPage('folder-symbolic', _('No attachments')) # T: placeholder label for sidepane
-		# Match the FileBrowser drag destination: same "text/uri-list" target
-		# and the same COPY|MOVE actions, so files dropped onto the empty pane
-		# are handled by the very same on_drag_data_received() (no ASK dialog).
+		# Match the FileBrowser so files dropped onto the empty pane are handled the same
 		placeholder.drag_dest_set(
 			Gtk.DestDefaults.ALL,
 			[Gtk.TargetEntry.new(*t) for t in URI_TARGETS],
