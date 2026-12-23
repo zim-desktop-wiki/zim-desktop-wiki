@@ -3,6 +3,7 @@
 
 import tests
 
+from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Pango
 
@@ -413,3 +414,48 @@ class TestTagPluginWidget(tests.TestCase):
 		cloud._switch_sorting(mockaction)
 		mockaction.get_active = lambda: False
 		cloud._switch_sorting(mockaction)
+
+
+@tests.slowTest
+class TestTagCloudUpdate(tests.TestCase):
+
+	def runTest(self):
+		notebook = self.setUpNotebook(content={'Test': 'test 123\n'})
+		page = notebook.get_page(Path('Test'))
+		page.get_parsetree() # load the page before changing it
+		cloud = TagCloudWidget(notebook.index)
+		updates = []
+		cloud.connect('selection-changed', updates.append)
+
+		def tags():
+			return sorted(b.indextag.name for b in cloud.get_children())
+
+		def store(text):
+			page.parse('wiki', text)
+			notebook.store_page(page)
+
+		def wait():
+			loop = GLib.MainLoop()
+			GLib.timeout_add(100, loop.quit)
+			loop.run()
+
+		# One update for all tags of a page
+		store('@foo @bar @baz\n')
+		wait()
+		self.assertEqual(tags(), ['bar', 'baz', 'foo'])
+		self.assertEqual(len(updates), 1)
+
+		store('@foo\n')
+		wait()
+		self.assertEqual(tags(), ['foo'])
+		self.assertEqual(len(updates), 2)
+
+		# No update after disconnecting
+		store('@foo @bar\n')
+		cloud.disconnect_index()
+		wait()
+		self.assertEqual(tags(), [])
+		self.assertEqual(len(updates), 2)
+
+		cloud.connect_index(notebook.index)
+		self.assertEqual(tags(), ['bar', 'foo'])
