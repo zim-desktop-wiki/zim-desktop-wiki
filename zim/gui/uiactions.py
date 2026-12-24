@@ -633,7 +633,12 @@ class MovePageDialog(Dialog):
 		head = self.form['head']
 		update = self.form['update']
 
-		newbasename = Path.makeValidPageName(name)
+		try:
+			newbasename = Path.makeValidPageName(name)
+		except ValueError:
+			self.form.widgets['name'].set_input_valid(False, show_empty_invalid=True)
+			return False
+
 		newpath = parent + newbasename if parent else Path(newbasename)
 		if newpath == self.path:
 			return False
