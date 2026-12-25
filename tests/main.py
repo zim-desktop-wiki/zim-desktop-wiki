@@ -6,7 +6,10 @@ import tests
 
 from tests.config import EnvironmentConfigContext, ConfigManager
 
+import os
 import sys
+import subprocess
+import msgfmt
 import io as StringIO
 import threading
 import time
@@ -62,6 +65,35 @@ class TestVersion(tests.TestCase):
 		with capture_stdout() as output:
 			cmd.run()
 		self.assertTrue(output.getvalue().startswith('zim'))
+
+
+class TestInstalledTranslations(tests.TestCase):
+
+	def testFindTranslationsInInstallPrefix(self):
+		# "setup.py install" puts "zim" in PREFIX/bin and translations in PREFIX/share/locale
+		prefix = self.setUpFolder(mock=tests.MOCK_ALWAYS_REAL).path
+		modir = os.path.join(prefix, 'share', 'locale', 'de', 'LC_MESSAGES')
+		os.makedirs(modir)
+		pofile = os.path.join(prefix, 'zim.po')
+		with open(pofile, 'w', encoding='utf-8') as fh:
+			fh.write(
+				'msgid ""\nmsgstr "Content-Type: text/plain; charset=UTF-8\\n"\n\n'
+				'msgid "Test prefix"\nmsgstr "Test Präfix"\n'
+			)
+		msgfmt.make(pofile, os.path.join(modir, 'zim.mo'))
+
+		code = (
+			'import sys; sys.argv = [sys.argv[1]]; import zim; '
+			'sys.stdout.buffer.write(_("Test prefix").encode("utf-8"))'
+		)
+		env = dict(os.environ, LANGUAGE='de')
+		env.pop('TEXTDOMAINDIR', None)
+		output = subprocess.check_output(
+			[sys.executable, '-c', code, os.path.join(prefix, 'bin', 'zim')],
+			cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+			env=env
+		)
+		self.assertEqual(output.decode('utf-8'), 'Test Präfix')
 
 
 class TestHelp(tests.TestCase):
