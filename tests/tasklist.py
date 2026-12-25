@@ -5,12 +5,14 @@
 
 import tests
 
+import re
+
 from functools import partial
 
 from zim.plugins import PluginManager
 from zim.plugins.tasklist import *
 from zim.plugins.tasklist.indexer import *
-from zim.plugins.tasklist.indexer import _MAX_DUE_DATE, _MIN_START_DATE
+from zim.plugins.tasklist.indexer import _MAX_DUE_DATE, _MIN_START_DATE, _task_labels_re
 from zim.plugins.tasklist.gui import *
 
 from gi.repository import Gtk
@@ -260,6 +262,33 @@ class TestTaskParser(tests.TestCase):
 		]
 
 		self.assertWikiTextToTasks(WIKI_TEXT, wanted, parser_args={'all_checkboxes': False})
+
+	def testWaitingLabelAfterTaskLabel(self):
+		text = '''\
+TODO WAITING foo
+TODO: Planned: foo
+TODO foo waiting
+TODO waitingroom
+
+* FIXME waiting foo
+'''
+		parser_args = {'waiting_label_re': _task_labels_re(['Waiting', 'Planned'], re.IGNORECASE)}
+		wanted = [
+			(t('TODO WAITING foo', waiting=True), []),
+			(t('TODO: Planned: foo', waiting=True), []),
+			(t('TODO foo waiting'), []),
+			(t('TODO waitingroom'), []),
+			(t('FIXME waiting foo', waiting=True), []),
+		]
+		self.assertWikiTextToTasks(text, wanted, parser_args)
+
+	def testNoWaitingLabels(self):
+		text = 'TODO\nTODO: @home\n'
+		wanted = [
+			(t('TODO'), []),
+			(t('TODO: @home', tags='home'), []),
+		]
+		self.assertWikiTextToTasks(text, wanted, {'waiting_label_re': _task_labels_re([])})
 
 	def testDate(self):
 		text = '''\
