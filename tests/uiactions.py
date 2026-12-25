@@ -237,6 +237,29 @@ class TestUIActions(tests.TestCase):
 		with tests.DialogContext(renamepage):
 			self.uiactions.move_page()
 
+	def testRenamePageInvalidName(self):
+		def renamepage(dialog):
+			entry = dialog.form.widgets['name']
+			for name in ('', ' ', ':', '?', '#/'):
+				dialog.set_input(name=name)
+				self.assertTrue(entry.get_input_valid())
+				self.assertFalse(dialog.do_response_ok())
+				self.assertFalse(entry.get_input_valid())
+				self.assertTrue(entry.get_style_context().has_class(Gtk.STYLE_CLASS_ERROR))
+
+			# The dialog can still be used after correcting the name
+			dialog.set_input(name='NewName')
+			self.assertTrue(entry.get_input_valid())
+			dialog.assert_response_ok()
+
+		with tests.DialogContext(renamepage):
+			self.uiactions.move_page()
+
+		page = self.notebook.get_page(Path('Test'))
+		self.assertFalse(page.exists())
+		page = self.notebook.get_page(Path('NewName'))
+		self.assertTrue(page.exists())
+
 	def testRenamePageFailsForExistingPage(self):
 		from zim.notebook import PageExistsError
 
