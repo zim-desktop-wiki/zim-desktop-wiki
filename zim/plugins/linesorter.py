@@ -32,6 +32,39 @@ def _numbered_bullet_kind(bullet):
 		return 'letter'
 
 
+def _sort_lines(lines, reverse=False):
+	'''Sort lines, keeping indented lines below the line they belong to
+	@param lines: list of tuples C{(indent, sort_key, linedata)}
+	@param reverse: if C{True} reverse the order on all indent levels
+	@returns: sorted list of the same tuples
+	'''
+	if not lines:
+		return []
+
+	# Sub items before the first top level line belong to a line outside of
+	# this list. They stay in front, else they end up below another parent.
+	indent = min(line[0] for line in lines)
+	orphans = []
+	blocks = [] # list of (line, sub_lines)
+	for line in lines:
+		if line[0] == indent:
+			blocks.append((line, []))
+		elif blocks:
+			blocks[-1][1].append(line)
+		else:
+			orphans.append(line)
+
+	blocks.sort(key=lambda b: b[0][1])
+	if reverse:
+		blocks.reverse()
+
+	sorted_lines = _sort_lines(orphans, reverse)
+	for line, sub_lines in blocks:
+		sorted_lines.append(line)
+		sorted_lines.extend(_sort_lines(sub_lines, reverse))
+	return sorted_lines
+
+
 class LineSorterPlugin(PluginClass):
 
 	plugin_info = {
@@ -98,26 +131,26 @@ class LineSorterPageViewExtension(PageViewExtension):
 			iter_begin_line = buffer.get_iter_at_line(first_lineno)
 
 			# Make a list of tuples, first element of each tuple is
-			# text only sort key (no formatting), second element
-			# is buffer data per line
+			# the indent level, second element is text only sort key
+			# (no formatting), third element is buffer data per line
 			lines = []
 			for line_nr in range(first_lineno, last_lineno + 1):
 				start, end = buffer.get_line_bounds(line_nr)
 				text = start.get_text(end)
 				linedata = textbuffer_internal_serialize_range(buffer, start, end)
-				lines.append((natural_sort_key(text), linedata))
+				lines.append((buffer.get_indent(line_nr), natural_sort_key(text), linedata))
 			#~ logger.debug("Content of selected lines (text, tree): %s", lines)
 
 			# Sort the list of tuples
-			sorted_lines = sorted(lines, key=lambda t: t[0])
+			sorted_lines = _sort_lines(lines)
 			if lines == sorted_lines: # reverse if already sorted
-				sorted_lines.reverse()
+				sorted_lines = _sort_lines(lines, reverse=True)
 			#~ logger.debug("Sorted lines: %s",  sorted_lines)
 
 			# Replace selection
 			buffer.delete(iter_begin_line, iter_end_line)
 			for line in sorted_lines:
-				textbuffer_internal_insert_at_cursor(buffer, line[1])
+				textbuffer_internal_insert_at_cursor(buffer, line[2])
 
 
 	def move_line(self, offset):

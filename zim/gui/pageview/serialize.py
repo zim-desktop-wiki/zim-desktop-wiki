@@ -321,6 +321,10 @@ def textbuffer_internal_insert_at_cursor(textbuffer, data):
 	textbuffer.emit('begin-insert-tree', interactive)
 
 	textbuffer._editmode_tags = [] # low level insert method, no carry over of open tags
+	if textbuffer._deleted_editmode_mark is not None:
+		# same for tags remembered from text that was just deleted here
+		textbuffer.delete_mark(textbuffer._deleted_editmode_mark)
+		textbuffer._deleted_editmode_mark = None
 	texttag_stack = []
 	
 	token_iter = iter(data._data)

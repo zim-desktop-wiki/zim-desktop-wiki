@@ -70,6 +70,54 @@ class TestLineSorterWindowExtension(tests.TestCase, TextBufferTestCaseMixin):
 			template % '<li bullet="*">A list item\n</li><li bullet="*">B list item\n</li><li bullet="*">C list item\n</li>'
 		)
 
+	NESTED_LIST = (
+		'<li indent="0" style="bullet-list">\u2022 DEF\n</li>'
+		'<li indent="1" style="bullet-list">\u2022 Z\n</li>'
+		'<li indent="2" style="bullet-list">\u2022 deeper\n</li>'
+		'<li indent="1" style="bullet-list">\u2022 W\n</li>'
+		'<li indent="0" style="bullet-list">\u2022 ABC\n</li>'
+		'<li indent="1" style="bullet-list">\u2022 JK\n\u2022 GHI\n</li>'
+	)
+
+	def assertSortLines(self, *wanted, first_line=0):
+		start = self.buffer.get_iter_at_line(first_line)
+		end = self.buffer.get_end_iter()
+		self.buffer.select_range(start, end)
+		self.extension.sort_selected_lines()
+		lines = self.get_text().splitlines()
+		self.assertEqual(
+			[(self.buffer.get_indent(i), line.strip('\u2022 ')) for i, line in enumerate(lines)],
+			list(wanted)
+		)
+
+	def testSortNestedListKeepsSubItemsWithParent(self):
+		self.set_buffer(self.buffer, self.NESTED_LIST)
+		self.assertSortLines(
+			(0, 'ABC'), (1, 'GHI'), (1, 'JK'),
+			(0, 'DEF'), (1, 'W'), (1, 'Z'), (2, 'deeper'),
+		)
+
+		# Already sorted, so reverse on all levels
+		self.assertSortLines(
+			(0, 'DEF'), (1, 'Z'), (2, 'deeper'), (1, 'W'),
+			(0, 'ABC'), (1, 'JK'), (1, 'GHI'),
+		)
+
+	def testSortNestedListStartingWithSubItem(self):
+		# Parent of the first selected line is not selected, so that line
+		# should not end up below one of the other items
+		self.set_buffer(self.buffer,
+			'<li indent="0" style="bullet-list">\u2022 Parent\n</li>'
+			'<li indent="1" style="bullet-list">\u2022 X\n</li>'
+			'<li indent="0" style="bullet-list">\u2022 B\n</li>'
+			'<li indent="1" style="bullet-list">\u2022 C\n</li>'
+			'<li indent="0" style="bullet-list">\u2022 A\n</li>'
+		)
+		self.assertSortLines(
+			(0, 'Parent'), (1, 'X'), (0, 'A'), (0, 'B'), (1, 'C'),
+			first_line=1
+		)
+
 	def testErrorForSortLinesIfNoSelection(self):
 		self.set_text('A line\nB line\nC line\ntrailing text\n')
 		with self.assertRaises(NoSelectionError):
