@@ -43,7 +43,11 @@ def _resolve_links_and_images(notebook, src_path, node):
 		href = node.attrib['href']
 		my_type = link_type(href)
 		if my_type == 'page':
-			target = notebook.pages.resolve_link(src_path, HRef.new_from_wiki_link(href))
+			try:
+				href = HRef.new_from_wiki_link(href)
+			except ValueError:
+				return list(node.content)
+			target = notebook.pages.resolve_link(src_path, href)
 			node.attrib['_href'] = target.name
 		elif my_type == 'file':
 			try:

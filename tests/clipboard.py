@@ -284,6 +284,39 @@ some <b>bold</b> text
 		newtree = Clipboard.get_parsetree(othernotebook, Path('Test'))
 		self.assertEqual(newtree.tostring(), wanted)
 
+	def testCopyPasteInvalidPageLinkAsText(self):
+		page = self.notebook.get_page(Path('Test'))
+		page.parse('wiki', '[[*]]')
+		Clipboard.set_parsetree(self.notebook, page, page.get_parsetree())
+
+		newtree = Clipboard.get_parsetree(self.notebook, page)
+		self.assertEqual(newtree.tostring(),
+			'<?xml version=\'1.0\' encoding=\'utf-8\'?>\n'
+			'<zim-tree><p>*</p></zim-tree>'
+		)
+
+	def testCopyPasteInvalidPageLinkInDifferentPageAsText(self):
+		page = self.notebook.get_page(Path('Test'))
+		page.parse('wiki', '[[*]]')
+		Clipboard.set_parsetree(self.notebook, page, page.get_parsetree())
+
+		newtree = Clipboard.get_parsetree(self.notebook, Path('OtherPage'))
+		self.assertEqual(newtree.tostring(),
+			'<?xml version=\'1.0\' encoding=\'utf-8\'?>\n'
+			'<zim-tree><p>*</p></zim-tree>'
+		)
+
+	def testCopyPasteValidPageLinkAsLink(self):
+		page = self.notebook.get_page(Path('Test'))
+		page.parse('wiki', '[[wiki]]')
+		Clipboard.set_parsetree(self.notebook, page, page.get_parsetree())
+
+		newtree = Clipboard.get_parsetree(self.notebook, page)
+		self.assertEqual(newtree.tostring(),
+			'<?xml version=\'1.0\' encoding=\'utf-8\'?>\n'
+			'<zim-tree><p><link href="wiki">wiki</link></p></zim-tree>'
+		)
+
 	def testCopyPasteParseTreeWithLinkInSamePage(self):
 		page = self.notebook.get_page(Path('Test'))
 		page.parse('wiki', '[[+Foo]]\n[[+Foo|my foo link]]\n[[+Foo#anchor]]')
