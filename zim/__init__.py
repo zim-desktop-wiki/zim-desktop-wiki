@@ -111,6 +111,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 import os
 import sys
 import gettext
+import glob
 import logging
 import locale
 
@@ -165,6 +166,9 @@ if os.path.isfile('/.flatpak-info'):
 else:
 	_localedir = os.path.join(os.path.dirname(ZIM_EXECUTABLE), 'locale')
 
+# Where "setup.py install" puts translations: PREFIX/bin/zim and PREFIX/share/locale
+_prefix_localedir = os.path.join(os.path.dirname(os.path.dirname(ZIM_EXECUTABLE)), 'share', 'locale')
+
 try:
 	if os.path.isdir(_localedir):
 		# We are running from a source dir - use the locale data included there
@@ -176,6 +180,9 @@ try:
 			# itself, only by gettext's CLI tools. So we're repurposing a familiar
 			# name here instead of creating a variable name of our own.
 			gettext.install('zim', os.getenv("TEXTDOMAINDIR"), names=('_', 'gettext', 'ngettext'))
+		elif glob.glob(os.path.join(glob.escape(_prefix_localedir), '*', 'LC_MESSAGES', 'zim.mo')):
+			# Installed in a prefix that python does not search, e.g. "/usr/local"
+			gettext.install('zim', _prefix_localedir, names=('_', 'gettext', 'ngettext'))
 		else:
 			# Hope the system knows where to find the data.
 			gettext.install('zim', None, names=('_', 'gettext', 'ngettext'))
