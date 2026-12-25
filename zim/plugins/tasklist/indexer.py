@@ -747,12 +747,21 @@ class TaskParser(object):
 
 		return self._task_from_text(''.join(text), status, tags, defaults)
 
+	def _has_waiting_label(self, text):
+		# Without a checkbox the task label comes first, e.g. "TODO Waiting: foo"
+		text = text.lstrip()
+		label = self.task_label_re.match(text)
+		if label:
+			text = text[label.end():].lstrip(': \t')
+		match = self.waiting_label_re.match(text)
+		return bool(match and match.group(1)) # empty match if no labels are configured
+
 	def _task_from_text(self, text, status, tags, defaults=None):
 		# Return task record for single line of text
 
 		prio = text.count('!')
 		start, due = _MIN_START_DATE, _MAX_DUE_DATE
-		waiting = bool(self.waiting_label_re.match(text.lstrip())) \
+		waiting = self._has_waiting_label(text) \
 					or any(t in tags for t in self.nonactionable_tags)
 
 		if defaults:
