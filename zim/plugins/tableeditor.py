@@ -29,7 +29,7 @@ from zim.formats.wiki import Parser as WikiParser
 
 from zim.gui.pageview import PageViewExtension
 from zim.gui.widgets import Dialog, ScrolledWindow, IconButton, InputEntry, gtk_popup_at_pointer, \
-	encode_markup_text
+	encode_markup_text, decode_markup_text
 from zim.gui.insertedobjects import InsertedObjectWidget, POSITION_BEGIN, POSITION_END
 
 
@@ -681,11 +681,9 @@ class TableViewWidget(InsertedObjectWidget):
 		return cellvalue
 
 	def get_linkurl(self, celltext):
-		'''	Checks a cellvalue if it contains a link and returns only the link value '''
-		linkregex = r'<span foreground="blue">.*?<span.*?>(.*?)</span></span>'
-		matches = re.match(linkregex, celltext)
-		linkvalue = matches.group(1) if matches else None
-		return linkvalue
+		'''	Checks a cellvalue if it contains a link and returns only the link value of the first link '''
+		matches = re.search(r'<span foreground="blue"><span size="1">(.*?)</span>', celltext or '')
+		return decode_markup_text(matches.group(1)) if matches else None
 
 	def on_button_press_event(self, treeview, event):
 		'''
