@@ -408,6 +408,66 @@ class TestSaveCellBeforeToolbarActions(TableWidgetInWindowTestCase):
 		self.assertEqual(self.rows(), [['a1', 'a2'], ['', ''], ['b1', 'b2'], ['c1', 'c2']])
 
 
+class TestOpenLink(tests.TestCase):
+
+	def setUp(self):
+		PluginManager.load_plugin('tableeditor')
+		text = '''\
+| Name | Link                         |
+|:-----|:-----------------------------|
+| url  | https://example.com/?a=1&b=2 |
+| page | [[Some Page]]                |
+| text | [[Some Page\\|some text]]     |
+| bold | see [[Some Page\\|**bold**]]  |
+| none | no link                      |
+'''
+		element = WikiParser().parse(text)._etree.getroot().find('table')
+		model = PluginManager.insertedobjects['table'].model_from_element(element.attrib, element)
+		self.cells = {row[0]: row[1] for row in model.liststore}
+		self.widget = TableViewWidget(model)
+
+	def testGetLinkUrl(self):
+		for name, href in (
+			('url', 'https://example.com/?a=1&b=2'),
+			('page', 'Some Page'),
+			('text', 'Some Page'),
+			('bold', 'Some Page'),
+			('none', None),
+		):
+			with self.subTest(name):
+				self.assertEqual(self.widget.get_linkurl(self.cells[name]), href)
+
+	def testGetLinkUrlAfterEdit(self):
+		for text in ('[[https://example.com/?a=1&b=2]]', '[[https://example.com/?a=1&b=2|text]]'):
+			cell = CellFormatReplacer.input_to_cell(text)
+			self.assertEqual(self.widget.get_linkurl(cell), 'https://example.com/?a=1&b=2')
+
+
+class TestControlClickLink(TableWidgetInWindowTestCase):
+
+	def click(self, row, col):
+		treeview = self.widget.treeview
+		area = treeview.get_cell_area(Gtk.TreePath.new_from_indices([row]), treeview.get_column(col))
+		event = tests.MockObject(return_values={
+			'get_state': Gdk.ModifierType.CONTROL_MASK,
+			'get_coords': (area.x + area.width // 2, area.y + area.height // 2),
+		})
+		event.type = Gdk.EventType.BUTTON_PRESS
+		event.button = 1
+		self.widget.on_button_press_event(treeview, event)
+
+	def testControlClickOpensLink(self):
+		links = []
+		self.widget.connect('link-clicked', lambda widget, link: links.append(link))
+		self.model.liststore[1][1] = CellFormatReplacer.input_to_cell('[[Some Page|text]]')
+		tests.gtk_process_events()
+
+		self.click(0, 1) # no link
+		self.assertEqual(links, [])
+		self.click(1, 1)
+		self.assertEqual(links, [{'href': 'Some Page'}])
+
+
 class TestTabNavigation(TableWidgetInWindowTestCase):
 
 	def press(self, keyval, state=0):
