@@ -320,11 +320,17 @@ class TaskListWidget(Gtk.VBox, TaskListWidgetMixin, WindowSidePaneWidget):
 
 		self.tasklisttreeview.set_view_column_visible('status_icon', False) # no status toggle in this view
 		self.tasklisttreeview.view_columns['task'].set_min_width(200) # don't let this column get too small
+		self.tasklisttreeview.get_model().connect('sort-column-changed', self.on_sort_column_changed)
 
 		filter_entry = self._create_filter_entry()
 		self.pack_end(filter_entry, False, True, 0)
 
 		self._init_selection_state()
+
+	def on_sort_column_changed(self, model):
+		sort_column, sort_order = model.get_sort_column_id()
+		self.uistate['sort_column'] = sort_column
+		self.uistate['sort_order'] = int(sort_order)
 
 	def set_embeded_closebutton(self, button):
 		if self._close_button:

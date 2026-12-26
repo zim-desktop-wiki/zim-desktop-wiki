@@ -529,7 +529,7 @@ class TestTaskList(tests.TestCase):
 
 		# TODO test filtering for tags, labels, string - all case insensitive
 
-	def _setUpTaskListWidget(self, show=True):
+	def _setUpTaskListWidget(self, show=True, uistate=None):
 		plugin = PluginManager.load_plugin('tasklist')
 		notebook = self.setUpNotebook(content=tests.FULL_NOTEBOOK)
 		notebook.index.check_and_update()
@@ -539,7 +539,7 @@ class TestTaskList(tests.TestCase):
 			tests.MockObject(), # opener
 			plugin.notebook_properties(notebook),
 			False, # show_inbox_next
-			notebook.state['TaskListWidget'],
+			notebook.state['TaskListWidget'] if uistate is None else uistate,
 			tests.MockObject(), # show_dialog_action
 		)
 		if show:
@@ -627,6 +627,29 @@ class TestTaskList(tests.TestCase):
 		widget.reload_view()
 
 		self.assertEqual(counts, {'tasks': 1, 'tags': 1})
+
+	def testSortingIsSavedInUIState(self):
+		# The side pane has no "close" at which to save, so any change of the
+		# sorting must go to the uistate directly - see issue #3126
+		widget = self._setUpTaskListWidget()
+		column = widget.tasklisttreeview.view_columns['due']
+
+		for order in (Gtk.SortType.ASCENDING, Gtk.SortType.DESCENDING):
+			column.clicked()
+			self.assertEqual(widget.uistate['sort_column'], DUE_COL)
+			self.assertEqual(widget.uistate['sort_order'], int(order))
+
+		# Reloading must not touch the stored sorting
+		widget.reload_view()
+		self.assertEqual(widget.uistate['sort_column'], DUE_COL)
+		self.assertEqual(widget.uistate['sort_order'], int(Gtk.SortType.DESCENDING))
+
+		# A new widget with the same uistate restores the sorting
+		new_widget = self._setUpTaskListWidget(uistate=widget.uistate)
+		self.assertEqual(
+			new_widget.tasklisttreeview.get_model().get_sort_column_id(),
+			(DUE_COL, Gtk.SortType.DESCENDING)
+		)
 
 
 	#~ def testDialog(self):
