@@ -603,12 +603,14 @@ class MarkdownParser(object):
 
 			if my_indent > stack[-1][-1]:
 				start_list(number_m, my_indent)
-			elif len(stack) > 2 and my_indent <= stack[-2][-1]:
+			else:
 				while len(stack) > 2 and my_indent <= stack[-2][-1]:
 					l, i = stack.pop()
 					builder.end(l)
-			elif (stack[-1][0] == NUMBEREDLIST and number_m is None) \
+
+				if (stack[-1][0] == NUMBEREDLIST and number_m is None) \
 				or (stack[-1][0] == BULLETLIST and number_m is not None):
+					# inconsistent list, break current level and start new list
 					l, x = stack.pop()
 					builder.end(l)
 					start_list(number_m, my_indent)
