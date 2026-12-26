@@ -409,21 +409,20 @@ class WikiParser(object):
 
 			if my_indent > stack[-1][-1]:
 				start_list(number_m)
-			elif my_indent <= stack[-2][-1]:
+			else:
 				# Check parent of current level my_indent could be lower than
 				# current level but still on same hierarchy level due to
 				# inconsistent formatting
 				while my_indent <= stack[-2][-1]:
 					l, i = stack.pop()
 					builder.end(l)
-			elif (stack[-1][0] == NUMBEREDLIST and bullet in self.BULLETS) \
+
+				if (stack[-1][0] == NUMBEREDLIST and bullet in self.BULLETS) \
 				or (stack[-1][0] == BULLETLIST and number_m):
 					# inconsistent list, break current level and start new list
 					l, x = stack.pop()
 					builder.end(l)
 					start_list(number_m)
-			else:
-				pass # we are at right level
 
 			if stack[-1][0] == NUMBEREDLIST:
 				attrib = None

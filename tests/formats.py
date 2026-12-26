@@ -830,6 +830,27 @@ a. hmmm
 '''
 		self.assertListParsing(text, xml, wanted)
 
+	def testListTypeChangeAfterSubList(self):
+		# List type can also change on the line that closes a sub-list
+		text = '''\
+* foo
+	* sub
+1. bar
+	* sub
+		a. deep
+[ ] dus
+'''
+		xml = '''\
+<?xml version='1.0' encoding='utf-8'?>
+<zim-tree><p><ul><li bullet="*">foo
+</li><ul><li bullet="*">sub
+</li></ul></ul><ol start="1"><li>bar
+</li><ul><li bullet="*">sub
+</li><ol start="a"><li>deep
+</li></ol></ul></ol><ul><li bullet="unchecked-box">dus
+</li></ul></p></zim-tree>'''
+		self.assertListParsing(text, xml)
+
 	def testBulletListWithNumberedSubList(self):
 		text = '''\
 * foo
@@ -1256,6 +1277,27 @@ class TestMarkdownNativeFormat(tests.TestCase, TestFormatMixin):
 		xml = tree.tostring()
 		self.assertIn('bullet="unchecked-box"', xml)
 		self.assertIn('bullet="xchecked-box"', xml)
+
+	def testListTypeChangeAfterSubList(self):
+		# List type can also change on the line that closes a sub-list
+		text = '''\
+- [ ] foo
+  - [x] sub
+1. bar
+  - sub
+    a. deep
+- [ ] dus
+'''
+		tree = self.format.Parser().parse(text)
+		self.assertIn('''\
+<zim-tree><p><ul><li bullet="unchecked-box">foo
+</li><ul><li bullet="xchecked-box">sub
+</li></ul></ul><ol start="1"><li>bar
+</li><ul><li bullet="*">sub
+</li><ol start="a"><li>deep
+</li></ol></ul></ol><ul><li bullet="unchecked-box">dus
+</li></ul></p></zim-tree>''', tree.tostring())
+		self.assertEqual(''.join(self.format.Dumper().dump(tree)), text)
 
 	def testParseNumberedList(self):
 		input = '1. first\n2. second\n3. third\n'
