@@ -83,7 +83,7 @@ from functools import reduce
 logger = logging.getLogger('zim.formats')
 
 from zim.base import LastDefinedOrderedDict
-from zim.parse.encode import url_decode, url_encode, URL_ENCODE_READABLE, URL_ENCODE_DATA
+from zim.parse.encode import split_escaped_string, url_decode, url_encode, URL_ENCODE_READABLE, URL_ENCODE_DATA
 from zim.parse.links import link_type, is_url_re, is_www_link_re
 from zim.parse.tokenlist import TokenParser, topLevelLists, collect_until_end_token
 from zim.parse.builder import Builder
@@ -1199,6 +1199,21 @@ class StubLinker(BaseLinker):
 
 class TableParser():
 	'''Common functions for converting a table from its' xml structure to another format'''
+
+	@staticmethod
+	def splitrow(line):
+		'''
+		Splits a text line like "| a | b |" into cells
+		Strips only one "|" on each side, more of them are empty cells
+		:param line: the text line
+		:return: list of cells, without removing whitespace or escapes
+		'''
+		line = line.strip()
+		if line.startswith('|'):
+			line = line[1:]
+		if line.endswith('|'):
+			line = line[:-1]
+		return split_escaped_string(line, '|')
 
 	@staticmethod
 	def width2dim(lines):
