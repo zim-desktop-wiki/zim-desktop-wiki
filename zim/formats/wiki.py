@@ -13,7 +13,7 @@ from zim.parse.regexparser import Rule, RegexParser
 from zim.parse.links import is_url_link, match_url_link, url_link_re, old_url_link_re
 from zim.formats import *
 from zim.formats.plain import Dumper as TextDumper
-from zim.parse.encode import escape_string, split_escaped_string, unescape_string, url_encode, URL_ENCODE_DATA
+from zim.parse.encode import escape_string, unescape_string, url_encode, URL_ENCODE_DATA
 
 WIKI_FORMAT_VERSION = 'zim 0.6'
 assert WIKI_FORMAT_VERSION != 'zim 0.26' # skip number for historic reasons
@@ -289,9 +289,9 @@ class WikiParser(object):
 		return ','.join(values)
 
 	def parse_table(self, builder, headerline, alignstyle, body):
-		headerrow = split_escaped_string(headerline.strip().strip('|'), '|')
+		headerrow = TableParser.splitrow(headerline)
 		rows = [
-				split_escaped_string(line.strip().strip('|'), '|')
+				TableParser.splitrow(line)
 					for line in body.split('\n')[:-1]
 		]
 

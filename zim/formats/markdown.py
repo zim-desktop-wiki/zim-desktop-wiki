@@ -15,7 +15,7 @@ import logging
 logger = logging.getLogger('zim.formats.markdown')
 
 from zim.parse import convert_space_to_tab, fix_unicode_whitespace
-from zim.parse.encode import escape_string, split_escaped_string, unescape_string, split_quoted_strings, encode_xml_attrib, decode_xml
+from zim.parse.encode import escape_string, unescape_string, split_quoted_strings, encode_xml_attrib, decode_xml
 from zim.parse.regexparser import Rule, RegexParser
 from zim.parse.links import is_url_link, match_url_link, is_wiki_link, url_link_re, is_path_re
 
@@ -452,9 +452,9 @@ class MarkdownParser(object):
 		return attrib
 
 	def parse_table(self, builder, headerline, alignstyle, body):
-		headerrow = split_escaped_string(headerline.strip().strip('|'), '|')
+		headerrow = TableParser.splitrow(headerline)
 		rows = [
-			split_escaped_string(line.strip().strip('|'), '|')
+			TableParser.splitrow(line)
 				for line in body.strip().split('\n') if line.strip()
 		]
 

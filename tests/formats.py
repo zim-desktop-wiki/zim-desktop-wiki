@@ -653,6 +653,12 @@ hmmm
 				newtree = self.format.Parser().parse(wiki)
 				self.assertEqual(newtree.tostring(), xml)
 
+	def testTableEmptyOuterCells(self):
+		input = '|| H2 | H3 |\n|----|----|----|\n|| A | B |\n| C | D ||\n'
+		wanted = '|   | H2 | H3 |\n|---|----|----|\n|   | A  | B  |\n| C | D  |    |\n'
+		tree = self.format.Parser().parse(input)
+		self.assertEqual(''.join(self.format.Dumper().dump(tree)), wanted)
+
 
 class TestWikiListParsing(tests.TestCase):
 
@@ -1272,6 +1278,12 @@ class TestMarkdownNativeFormat(tests.TestCase, TestFormatMixin):
 		self.assertIn('<table', xml)
 		self.assertIn('<th>H1</th>', xml)
 		self.assertIn('<td>', xml)
+
+	def testTableEmptyOuterCells(self):
+		input = '|| H2 | H3 |\n|----|----|----|\n|| A | B |\n| C | D ||\n'
+		wanted = '|   | H2 | H3 |\n|---|----|----|\n|   | A  | B  |\n| C | D  |    |\n'
+		tree = self.format.Parser().parse(input)
+		self.assertEqual(''.join(self.format.Dumper().dump(tree)), wanted)
 
 	def testParseHorizontalRule(self):
 		input = '---\n'
