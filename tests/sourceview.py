@@ -13,6 +13,7 @@ from zim.formats.html import Dumper as HtmlDumper
 from zim.formats.markdown import Dumper as MarkdownDumper
 from zim.config import ConfigDict
 
+from zim.gui.widgets import ScrolledSourceView
 from zim.plugins import PluginManager
 from zim.plugins.sourceview import *
 
@@ -24,6 +25,19 @@ def get_gtk_action(uimanager, name):
 			return action
 	else:
 		raise ValueError
+
+
+@tests.skipIf(GtkSource is None, 'GtkSource not available')
+class TestLanguageManager(tests.TestCase):
+
+	def runTest(self):
+		# Each new manager opens all language files again, see #2840
+		manager = GtkSource.LanguageManager.get_default()
+		window, view = ScrolledSourceView(syntax='latex')
+		language = view.get_buffer().get_language()
+		self.assertIsNotNone(language)
+		self.assertEqual(language, manager.get_language('latex'))
+		self.assertEqual(lm, manager) # "lm" is the one the plugin uses
 
 
 @tests.skipIf(GtkSource is None, 'GtkSource not available')

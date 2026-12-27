@@ -259,7 +259,7 @@ def ScrolledSourceView(text=None, syntax=None):
 		gsvbuf = GtkSource.Buffer()
 		if syntax:
 			gsvbuf.set_highlight_syntax(True)
-			language_manager = GtkSource.LanguageManager()
+			language_manager = GtkSource.LanguageManager.get_default()
 			gsvbuf.set_language(language_manager.get_language(syntax))
 		if text:
 			gsvbuf.set_text(text)
