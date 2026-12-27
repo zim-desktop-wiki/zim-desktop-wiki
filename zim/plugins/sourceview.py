@@ -42,7 +42,7 @@ from zim.gui.pageview.find import TextBufferFindMixin
 
 
 if GtkSource:
-	lm = GtkSource.LanguageManager()
+	lm = GtkSource.LanguageManager.get_default()
 	lang_ids = lm.get_language_ids()
 	lang_names = [lm.get_language(i).get_name() for i in lang_ids]
 
