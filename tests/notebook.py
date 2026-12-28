@@ -1715,6 +1715,10 @@ class TestFilesLayout(tests.TestCase):
 		self.assertTrue(layout.is_source_file(file))
 		self.assertTrue(layout.is_source_file(md_file))
 
+		# Attachment enumeration must use the same winner as map_file().
+		attachments = layout.get_attachments_folder(Path(':'))
+		self.assertEqual(list(attachments.list_files()), [md_file])
+
 
 	def _test_page_vs_not_a_page(self, folder, layout, pagefile, notapagefile):
 		self.assertTrue(layout.is_source_file(pagefile))

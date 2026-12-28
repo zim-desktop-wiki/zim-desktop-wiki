@@ -182,7 +182,15 @@ class FilesLayout(NotebookLayout):
 
 	def get_attachments_folder(self, pagename: Path) -> 'FilesAttachmentFolder':
 		file, folder = self.map_page(pagename)
-		return FilesAttachmentFolder(folder, self.is_source_file)
+		return FilesAttachmentFolder(folder, self._is_page_source)
+
+	def _is_page_source(self, file: File) -> bool:
+		'''Exclude only the selected source when several formats match a page.'''
+		if not self.is_source_file(file):
+			return False
+		if file.basename.endswith(self.default_extension) and file.exists():
+			return True
+		return self._check_alternatives(file) == file
 
 	def map_file(self, file: File) -> tuple[Path, FileType]:
 		'''Map a filepath to a pagename and a file type
@@ -191,13 +199,7 @@ class FilesLayout(NotebookLayout):
 		@param file: a L{File} or L{FilePath} object
 		@returns: a L{Path} and a file type (C{FILE_TYPE_PAGE_SOURCE}, C{FILE_TYPE_ATTACHMENT})
 		'''
-		type = FILE_TYPE_PAGE_SOURCE if self.is_source_file(file) else FILE_TYPE_ATTACHMENT
-
-		if type == FILE_TYPE_PAGE_SOURCE and not (file.basename.endswith(self.default_extension) and file.exists()):
-			# It looks like a page source, but not in the default format --> check for conflicts
-			source = self._check_alternatives(file)
-			if source != file:
-				type = FILE_TYPE_ATTACHMENT
+		type = FILE_TYPE_PAGE_SOURCE if self._is_page_source(file) else FILE_TYPE_ATTACHMENT
 
 		path = file.relpath(self.root)
 		if type == FILE_TYPE_PAGE_SOURCE:

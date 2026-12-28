@@ -59,7 +59,7 @@ def createIndexPage(notebook, path, section=None):
 			for page in pagelist:
 				builder.start(LISTITEM)
 				builder.append(LINK,
-					{'type': 'page', 'href': page.name}, page.basename)
+					{'type': 'page', 'href': ':' + page.name}, page.basename)
 				builder.text('\n')
 				builder.end(LISTITEM)
 				if page.haschildren:

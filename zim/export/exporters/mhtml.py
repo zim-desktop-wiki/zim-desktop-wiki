@@ -49,7 +49,7 @@ class MHTMLExporter(Exporter):
 		layout = SingleFileLayout(file, pages.prefix)
 		exporter = SingleFileExporter(layout, self.template, 'html', document_root_url=self.document_root_url)
 
-		for p in exporter.export_iter(pages):
+		for p in exporter.export_iter(pages, final_file=self.file):
 			yield p
 
 		encoder = MHTMLEncoder()
