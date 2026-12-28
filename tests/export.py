@@ -10,8 +10,10 @@ import os
 from gi.repository import Gtk
 
 from functools import partial
+from unittest import mock
 
 from zim.config import data_file, SectionedConfigDict
+from zim.errors import Error
 from zim.notebook import Path, Page, Notebook, init_notebook, \
 	interwiki_link, get_notebook_list, NotebookInfo
 from zim.templates import list_templates
@@ -460,6 +462,161 @@ class TestMultiFileExporter(tests.TestCase):
 		file = exporter.layout.page_file(Path('Index'))
 		text = file.read()
 		self.assertIn('<li><a href="./roundtrip.html" title="roundtrip" class="page">roundtrip</a></li>', text)
+
+
+class TestExportCollisions(tests.TestCase):
+
+	def setUp(self):
+		self.folder = self.setUpFolder()
+		self.output = self.folder.folder('output')
+		self.book = self.folder.folder('book')
+		self.notebook = self.setUpNotebook(folder=self.book, content={
+			'Child': '====== Child ======\n\nTop-level child\n',
+			'Root': '====== Root ======\n\nRoot contents\n'
+				'[[./Child.html|HTML file]] [[./Child.md|Markdown file]]\n'
+				'[[+Child|Child note]] [[+Child#section|Section]]\n',
+			'Root:Child': '====== Child ======\n\nChild contents\n[[../Child.html|Parent attachment]]\n',
+		})
+		self.book.file('Root/Child.html').write_binary(b'HTML attachment\n')
+		self.book.file('Root/Child.md').write_binary(b'Markdown attachment\n')
+		self.book.file('Root/Other.bin').write_binary(b'\x00\xff')
+		self.pages = AllPages(self.notebook)
+
+	def testNotebook(self):
+		exporter = build_notebook_exporter(self.output, 'html', 'Default', index_page='Contents')
+		source = self.book.file('Root/Child.txt').read_binary()
+		exporter.export(self.pages)
+
+		root = self.output.file('Root.html').read()
+		child = self.output.file('Root/Child-page.html').read()
+		self.assertIn('href="./Root/Child.html" title="HTML file"', root)
+		self.assertIn("href='./Root/Child.html'>Child.html</a>", root) # template attachment list
+		self.assertIn('href="./Root/Child-page.html" title="Child note"', root)
+		self.assertIn('href="./Root/Child-page.html#section"', root)
+		self.assertIn("href='./Root/Child-page.html'>Next</a>", root)
+		self.assertIn('href="./Root/Child-page.html"', self.output.file('Contents.html').read())
+		self.assertIn('Child contents', child)
+		self.assertIn('href="./Child.html" title="Parent attachment"', child)
+		self.assertEqual(self.output.file('Root/Child.html').read_binary(), b'HTML attachment\n')
+		self.assertEqual(self.output.file('Root/Other.bin').read_binary(), b'\x00\xff')
+		self.assertEqual(self.book.file('Root/Child.html').read_binary(), b'HTML attachment\n')
+		self.assertEqual(self.book.file('Root/Child.txt').read_binary(), source)
+
+	def testMarkdown(self):
+		exporter = build_notebook_exporter(self.output, 'markdown', 'Default')
+		exporter.export(self.pages)
+		root = self.output.file('Root.md').read()
+		self.assertIn('[Markdown file](./Root/Child.md)', root)
+		self.assertIn('[Child note](./Root/Child-page.md)', root)
+		self.assertEqual(self.output.file('Root/Child.md').read_binary(), b'Markdown attachment\n')
+		self.assertIn('Child contents', self.output.file('Root/Child-page.md').read())
+
+	def testRecursive(self):
+		root = self.output.file('part.html')
+		page = Path('Root')
+		exporter = build_page_exporter(root, 'html', 'Default', page)
+		exporter.export(SubPages(self.notebook, page))
+		self.assertIn('href="./part_files/Child.html" title="HTML file"', root.read())
+		self.assertIn('href="./part_files/Child-page.html" title="Child note"', root.read())
+		self.assertEqual(self.output.file('part_files/Child.html').read_binary(), b'HTML attachment\n')
+		self.assertIn('Child contents', self.output.file('part_files/Child-page.html').read())
+
+	def testIndex(self):
+		exporter = build_notebook_exporter(self.output, 'html', 'Default', index_page='Root')
+		exporter.export(self.pages)
+		root = self.output.file('Root.html').read()
+		self.assertIn('Root contents', root)
+		self.assertIn("href='./Root-index.html'>Index</a>", root)
+		index = self.output.file('Root-index.html').read()
+		self.assertIn('Index of', index)
+		self.assertIn('href="./Root.html"', index)
+		self.assertIn('href="./Root/Child-page.html"', index)
+
+	def testNestedIndex(self):
+		exporter = build_notebook_exporter(self.output, 'html', 'Default', index_page='Root:Child')
+		exporter.export(self.pages)
+		index = self.output.file('Root/Child-index.html').read()
+		self.assertIn('href="../Child.html"', index) # top-level Child
+		self.assertIn('href="./Child-page.html"', index) # Root:Child
+		self.assertIn("href='./Root/Child-index.html'>Index</a>", self.output.file('Root.html').read())
+
+	def testDirectoryTakesPrecedence(self):
+		notebook = self.setUpNotebook(folder=self.folder.folder('nested'), content={
+			'Test': '====== Test ======\n\n[[+Child|Note]]\n',
+			'Test:Child': '====== Child ======\n\nChild contents\n',
+			'Test:Child.html:Grandchild': '====== Grandchild ======\n\nGrandchild contents\n',
+		})
+		exporter = build_notebook_exporter(self.output, 'html', 'Default')
+		exporter.export(AllPages(notebook))
+		self.assertIn('Child contents', self.output.file('Test/Child-page.html').read())
+		self.assertIn('Grandchild contents', self.output.file('Test/Child.html/Grandchild.html').read())
+
+	def testCaseInsensitiveDestinations(self):
+		self.book.file('Root/Child.html').remove()
+		self.book.file('Root/child.HTML').write('Attachment\n')
+		exporter = build_notebook_exporter(self.output, 'html', 'Default')
+		with mock.patch('zim.export.exporters.files.FS_CASE_SENSITIVE', False, create=True):
+			exporter.export(self.pages)
+		self.assertEqual(self.output.file('Root/child.HTML').read(), 'Attachment\n')
+		self.assertIn('Child contents', self.output.file('Root/Child-page.html').read())
+
+	def testReserveNaturalNamesBeforeAlternatives(self):
+		self.book.file('Root/Child-page.html').write('Already taken\n')
+		exporter = build_notebook_exporter(self.output, 'html', 'Default', index_page='Root:Child-page-2')
+		for data in (b'first', b'second'):
+			self.book.file('Root/Child.html').write_binary(data)
+			exporter.export(self.pages)
+			self.assertEqual(self.output.file('Root/Child.html').read_binary(), data)
+			self.assertEqual(self.output.file('Root/Child-page.html').read(), 'Already taken\n')
+			self.assertIn('Index of', self.output.file('Root/Child-page-2.html').read())
+			self.assertIn('Child contents', self.output.file('Root/Child-page-3.html').read())
+
+		# Reusing the exporter must not retain a mapping from an earlier run.
+		self.book.file('Root/Child.html').remove()
+		exporter.export(self.pages)
+		self.assertIn('Child contents', self.output.file('Root/Child.html').read())
+		self.assertIn('href="./Root/Child.html" title="Child note"', self.output.file('Root.html').read())
+
+	def testRejectOverwritingInputs(self):
+		source = self.book.file('Root.txt')
+		before = source.read_binary()
+		for exporter in (
+			build_notebook_exporter(self.book, 'html', 'Default'),
+			build_single_file_exporter(source, 'html', 'Default'),
+			build_mhtml_file_exporter(source, 'Default'),
+		):
+			with self.assertRaises(Error) as caught:
+				exporter.export(self.pages)
+			self.assertIn('notebook file', str(caught.exception))
+			self.assertEqual(source.read_binary(), before)
+			self.assertEqual(self.book.file('Root/Child.html').read_binary(), b'HTML attachment\n')
+			self.assertFalse(self.book.file('Root.html').exists())
+
+	def testResourcesConflictBeforeWriting(self):
+		root = self.output.file('part.html')
+		root.write('Previous page\n')
+		resource = self.output.file('part_files/_resources/previous.css')
+		resource.write('Previous resource\n')
+		self.book.file('Root/_resources').write('Attachment\n')
+		page = Path('Root')
+		exporter = build_page_exporter(root, 'html', 'SlideShow_(S5)', page)
+		with self.assertRaises(Error) as caught:
+			exporter.export(SubPages(self.notebook, page))
+		self.assertIn('_resources', str(caught.exception))
+		self.assertIn('attachment', str(caught.exception).lower())
+		self.assertIn('template', str(caught.exception).lower())
+		self.assertEqual(root.read(), 'Previous page\n')
+		self.assertEqual(resource.read(), 'Previous resource\n')
+		self.assertFalse(self.output.file('part_files/Child.html').exists())
+
+	def testSingleFile(self):
+		output = self.output.file('all.html')
+		exporter = build_single_file_exporter(output, 'html', 'Default')
+		exporter.export(self.pages)
+		self.assertIn('href="#Root:Child" title="Child note"', output.read())
+		self.assertIn('href="./all_files/Root/Child.html" title="HTML file"', output.read())
+		self.assertIn('Child contents', output.read())
+		self.assertEqual(self.output.file('all_files/Root/Child.html').read_binary(), b'HTML attachment\n')
 
 
 class TestSingleFileExporter(tests.TestCase):
