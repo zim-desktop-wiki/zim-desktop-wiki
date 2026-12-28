@@ -238,12 +238,19 @@ class TrayIconBase(object):
 	def do_open_notebook(self):
 		'''Opens the notebook dialogs'''
 		from zim.gui.notebookdialog import NotebookDialog
-		NotebookDialog.unique(self, None, callback=self.do_activate_notebook).show()
+		dialog = NotebookDialog.unique(self, None, callback=self.do_activate_notebook)
+		application = self.get_application()
+		if application and Gtk.Window.get_application(dialog) is None:
+			application.add_window(dialog)
+		dialog.show()
 
 	def do_quick_note(self):
 		'''Show the dialog from the quicknote plugin'''
 		from zim.plugins.quicknote import QuickNoteDialog
 		dialog = QuickNoteDialog(None)
+		application = self.get_application()
+		if application and Gtk.Window.get_application(dialog) is None:
+			application.add_window(dialog)
 		dialog.show_all()
 
 
