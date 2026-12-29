@@ -524,7 +524,7 @@ class PathBar(ScrolledHBox):
 		(or iterable) of notebook paths to show in the pathbar.
 		The visible part of these paths is determined by _get_labels.
 		'''
-		raise NotImplemented
+		raise NotImplementedError
 
 	def _get_labels(self, paths):
 		'''Returns list (or iterable) of path labels to show in the pathbar.
