@@ -628,6 +628,26 @@ class TestTaskList(tests.TestCase):
 
 		self.assertEqual(counts, {'tasks': 1, 'tags': 1})
 
+	def testStaleNextSelectionWithoutGTD(self):
+		# Stale uistate (GTD was enabled, then disabled) must not crash and
+		# should fall back to the default selection.
+		plugin = PluginManager.load_plugin('tasklist')
+		notebook = self.setUpNotebook(content=tests.FULL_NOTEBOOK)
+		notebook.index.check_and_update()
+		notebook.state['TaskListWidget']['task_list'] = SELECTION_NEXT
+
+		widget = TaskListWidget(
+			notebook.index,
+			tests.MockObject(), # opener
+			plugin.notebook_properties(notebook),
+			False, # show_inbox_next (GTD disabled)
+			notebook.state['TaskListWidget'],
+			tests.MockObject(), # show_dialog_action
+		)
+		self._showTaskListWidget(widget)
+
+		self.assertEqual(widget.taskselection_type, SELECTION_ALL)
+
 
 	#~ def testDialog(self):
 		#~ '''Check tasklist plugin dialog'''
