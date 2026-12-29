@@ -1793,7 +1793,25 @@ class PageView(GSignalEmitterMixin, Gtk.VBox):
 	def insert_object_model(self, otype, model):
 		buffer = self.textview.get_buffer()
 		with buffer.user_action:
+			bounds = buffer.get_selection_bounds()
+			if otype.use_selection and bounds:
+				self._move_selection_to_object(otype, model, *bounds)
 			buffer.insert_object_model_at_cursor(otype, model)
+
+	def _move_selection_to_object(self, otype, model, start, end):
+		text = start.get_slice(end)
+		if PIXBUF_CHR in text:
+			return # Images and embedded objects cannot be converted to plain text
+
+		if not otype.is_inline:
+			# Block insertion supplies its own trailing newline
+			if text.endswith('\n'):
+				text = text[:-1]
+			elif end.ends_line():
+				end.forward_char()
+
+		model.set_text(text)
+		self.textview.get_buffer().delete(start, end)
 
 	@action(_('Horizontal _Line'), menuhints='insert') # T: Menu item for Insert menu
 	def insert_line(self):

@@ -29,6 +29,8 @@ class InsertedObjectType(object):
 
 	is_inline = False
 
+	use_selection = False  #: Initialize the new model with set_text() and replace the selected text
+
 	object_attr = {}
 
 	def __init__(self):
