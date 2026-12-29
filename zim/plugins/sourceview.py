@@ -119,6 +119,8 @@ class SourceViewObjectType(InsertedObjectTypeExtension):
 
 	label = _('Code Block') # T: menu item
 
+	use_selection = True
+
 	object_attr = {
 		'lang': String(None),
 		'linenumbers': Boolean(True),
