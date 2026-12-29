@@ -132,6 +132,13 @@ class TaskListWidgetMixin(object):
 	def _set_selection_state(self, state):
 		self.status = state[1]
 		selected = self.selection_list._select(state[0])
+		if not selected and state[0] != SELECTION_ALL:
+			# Stale/invalid key for the current mode (e.g. GTD disabled but
+			# uistate still has 'next') -> fall back to default selection.
+			logger.debug('Selection key %r not available, falling back to default', state[0])
+			self.set_selection(SELECTION_ALL)
+			self.selection_list._select(SELECTION_ALL)
+			selected = True
 		self.tag_list._set_selected_labels_tags_pages(*state[2])
 		return selected
 
