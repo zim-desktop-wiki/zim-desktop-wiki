@@ -20,14 +20,14 @@ class PageSelection(object):
 		'''Iterate page objects
 		@implementation: must be implemented by subclases
 		'''
-		raise NotImplemented
+		raise NotImplementedError
 
 	def index(self, namespace=None):
 		'''Iterate path objects for template C{index()} function, depth first
 		@param namespace: the sub namespace to iterate or None to iterate
 		toplevel
 		'''
-		raise NotImplemented
+		raise NotImplementedError
 
 	# TODO add __len__ that gives total pages for progress
 	# TODO Use collections subclass to make interface complete ?

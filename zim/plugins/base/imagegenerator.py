@@ -322,7 +322,7 @@ class ImageGeneratorClass(object):
 
 		@implementation: must be implemented by subclasses
 		'''
-		raise NotImplemented
+		raise NotImplementedError
 
 	def check_user_input(self, text):
 		'''Check user input before generating image

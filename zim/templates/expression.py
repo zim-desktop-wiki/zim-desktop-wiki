@@ -62,7 +62,7 @@ class Expression(object):
 
 	def pprint(self):
 		'''Print the expression hierarchy'''
-		raise NotImplemented
+		raise NotImplementedError
 
 
 class ExpressionLiteral(Expression):

@@ -200,7 +200,7 @@ class MockFSObjectBase(FSObjectBase):
 		node.mtime = mtime
 
 	def _node(self):
-		raise NotImplemented
+		raise NotImplementedError
 
 	def parent(self):
 		dirname = self.dirname

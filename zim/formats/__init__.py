@@ -492,7 +492,7 @@ class ParseTree(object):
 		heading = self._get_heading_element(level)
 		if heading is not None:
 			heading.text = text
-			for e in heading:
+			for e in list(heading):
 				heading.remove(e)
 		else:
 			root = self._etree.getroot()

@@ -13,14 +13,14 @@ class Builder(object):
 		@param attrib: optional dict with attributes
 		@implementation: must be implemented by sub-classes
 		'''
-		raise NotImplemented
+		raise NotImplementedError
 
 	def text(self, text):
 		'''Append text
 		@param text: text to be appended as string
 		@implementation: must be implemented by sub-classes
 		'''
-		raise NotImplemented
+		raise NotImplementedError
 
 	def end(self, tag):
 		'''End formatted region
@@ -28,7 +28,7 @@ class Builder(object):
 		@raises XXX: when tag does not match current state
 		@implementation: must be implemented by sub-classes
 		'''
-		raise NotImplemented
+		raise NotImplementedError
 
 	def append(self, tag, attrib=None, text=None):
 		'''Convenience function to open a tag, append text and close
