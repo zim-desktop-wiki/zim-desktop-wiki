@@ -192,6 +192,19 @@ class TestLinker(tests.TestCase):
 		self.assertIsNotNone(href)
 		self.assertEqual(linker.link('foo?Ideas:Task List'), uri + '/Ideas/Task_List.txt')
 
+	def testInvalidPageLink(self):
+		notebook = self.setUpNotebook(content=('foo',))
+		folder = self.setUpFolder('layout')
+		layout = MultiFileLayout(folder, 'html')
+		source = Path('foo')
+		linker = ExportLinker(notebook, layout,
+			source=source, output=layout.page_file(source), usebase=True
+		)
+
+		self.assertEqual(linker.link('^'), '')
+		self.assertEqual(linker.link('^#heading'), '')
+		self.assertEqual(linker.link('#heading'), '#heading')
+
 	def testSingleFileLayout(self):
 		notebook = self.setUpNotebook(content=('foo', 'foo:bar', 'foo:dus'))
 		output = self.setUpFolder('layout').file('page.html')
@@ -460,6 +473,25 @@ class TestMultiFileExporter(tests.TestCase):
 		file = exporter.layout.page_file(Path('Index'))
 		text = file.read()
 		self.assertIn('<li><a href="./roundtrip.html" title="roundtrip" class="page">roundtrip</a></li>', text)
+
+
+class TestInvalidLinkExport(tests.TestCase):
+
+	def runTest(self):
+		folder = self.setUpFolder()
+		notebook = self.setUpNotebook(content={
+			'Broken': 'Before [[^|invalid link]] After.\n',
+			'Valid': 'Some valid text.\n',
+		})
+		exporter = build_notebook_exporter(folder, 'html', 'Default')
+		exporter.export(AllPages(notebook))
+
+		text = exporter.layout.page_file(Path('Broken')).read()
+		self.assertIn('Before ', text)
+		self.assertIn('<a href="" title="invalid link" class="page">invalid link</a>', text)
+		self.assertIn(' After.', text)
+		self.assertIn('</html>', text)
+		self.assertIn('Some valid text.', exporter.layout.page_file(Path('Valid')).read())
 
 
 class TestSingleFileExporter(tests.TestCase):

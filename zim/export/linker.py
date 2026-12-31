@@ -149,11 +149,11 @@ class ExportLinker(BaseLinker):
 	## Methods below are internal, not used by format or template ##
 
 	def _link_page(self, link):
-		href = HRef.new_from_wiki_link(link)
-		if not href.names:
-			return '#' + href.anchor if href.anchor else ''
-
 		try:
+			href = HRef.new_from_wiki_link(link)
+			if not href.names:
+				return '#' + href.anchor if href.anchor else ''
+
 			if self.source:
 				path = self.notebook.pages.resolve_link(self.source, href)
 			else:
