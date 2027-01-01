@@ -958,6 +958,20 @@ class TestSelection(tests.TestCase):
 		))
 
 
+class TestTaskStatusUIState(tests.TestCase):
+
+	def runTest(self):
+		definition = TaskStatusUIState([TASK_STATUS_OPEN])
+		self.assertEqual(definition.check('[0, 1, 2, 3, 4]'), [0, 1, 2, 3, 4])
+		self.assertEqual(definition.check('0, 1'), [0, 1])
+		self.assertEqual(definition.check(''), [])
+		self.assertEqual(definition.check([0, 1]), [0, 1])
+
+		for invalid in ('[0, "a"]', 'invalid', '[1, 2'):
+			with self.assertRaises(ValueError, msg="Input: %s" % invalid):
+				definition.check(invalid)
+
+
 class TestUI(tests.TestCase):
 
 	def testDaysToString(self):
