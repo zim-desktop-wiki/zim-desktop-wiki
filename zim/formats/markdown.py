@@ -843,19 +843,158 @@ class Dumper(TextDumper):
 	def encode_text(self, tag, text):
 		if tag in (VERBATIM, VERBATIM_BLOCK):
 			return text
+		else:
+			return text.replace('*', '\\*')
 
-		text = text.replace('*', '\\*')
-
+	def _dump(self, token_iter):
 		if self.template_options['line_breaks'] == 'hard' \
-		and tag not in (HEADING, HEADDATA, TABLEDATA) \
-		and not text.isspace():
-			# Two trailing spaces make a Markdown renderer keep
-			# a single line break instead of joining the lines.
-			# Whitespace-only text is paragraph separation, and
-			# headings and table cells cannot contain a break.
-			text = text.replace('\n', '  \n')
+		and not self.native:
+			# Hard line breaks are an export rendering option,
+			# they are never written to native markdown pages.
+			token_iter = self._add_hard_line_breaks(list(token_iter))
+		super()._dump(token_iter)
 
-		return text
+	@staticmethod
+	def _add_hard_line_breaks(tokens):
+		'''Insert two spaces before single line breaks in paragraphs
+
+		Two trailing spaces make a Markdown renderer keep a line
+		break instead of joining the lines. Which breaks qualify
+		can only be decided from the tree structure, not from a
+		single text token: the break after a bold, link or image
+		element is a lone "\\n" token, while the final newline of
+		a paragraph and blank lines are separators that must be
+		preserved as they are. Likewise formatting nested in a
+		heading or table cell must not get trailing spaces, and
+		verbatim text is left alone.
+
+		So walk the tokens keeping track of the open paragraph:
+		a newline ending a line with content becomes a candidate,
+		and it is only marked once the next line of the same
+		paragraph turns out to have content as well.
+		'''
+		inline_tags = (EMPHASIS, STRONG, MARK, STRIKE, TAG,
+			SUBSCRIPT, SUPERSCRIPT, LINK)
+		block_tags = (PARAGRAPH, BLOCK, LISTITEM, HEADDATA,
+			TABLEDATA, HEADING, VERBATIM_BLOCK)
+		# Elements that render inline content of their own, so a
+		# line starting or ending with one of these has content
+		# even without a text token.
+		content_tags = (LINK, IMAGE, ANCHOR, VERBATIM, OBJECT)
+		# Block elements inside a paragraph end the current line
+		# without a hard break, e.g. a list following an intro line.
+		separator_tags = (BLOCK, BULLETLIST, NUMBEREDLIST, TABLE,
+			VERBATIM_BLOCK, HEADING, LINE)
+
+		def in_paragraph(stack):
+			'''True if text in the innermost open element is
+			paragraph text, allowing inline formatting and an
+			indented block (div) inside the paragraph, but not
+			e.g. a list item, heading or table cell nested in it.
+			'''
+			if any(tag in (TABLE, HEADING, VERBATIM, OBJECT)
+					for tag in stack):
+				return False
+
+			for i in range(len(stack) - 1, -1, -1):
+				if stack[i] in block_tags:
+					blocks = [tag for tag in stack[:i + 1]
+						if tag in block_tags]
+					inner = stack[i + 1:]
+					break
+			else:
+				return False
+
+			if blocks[-1] == PARAGRAPH:
+				pass
+			elif blocks[-1] == BLOCK and len(blocks) > 1 \
+			and blocks[-2] == PARAGRAPH:
+				pass
+			else:
+				return False
+
+			# Only inline formatting may sit between the paragraph
+			# (or its indented block) and the text itself.
+			return all(tag in inline_tags for tag in inner)
+
+		stack = []
+		paragraphs = [] # one dict per open paragraph
+		insertions = {} # token index -> positions of newlines
+
+		def content():
+			# Content on the current line confirms a candidate
+			# break at the end of the previous line.
+			paragraph = paragraphs[-1]
+			if paragraph['pending'] is not None:
+				index, position = paragraph['pending']
+				if position is not None:
+					insertions.setdefault(index, []).append(position)
+				paragraph['pending'] = None
+			paragraph['line_has_content'] = True
+
+		def separator():
+			if paragraphs:
+				paragraphs[-1]['pending'] = None
+				paragraphs[-1]['line_has_content'] = False
+
+		for i, token in enumerate(tokens):
+			if token[0] == TEXT:
+				if paragraphs and in_paragraph(stack):
+					text = token[1]
+					parts = text.split('\n')
+					position = 0
+					for part in parts[:-1]:
+						if part.strip():
+							content()
+						position += len(part)
+						# Newline at position in this token
+						if paragraphs[-1]['line_has_content']:
+							# Position None if the line already
+							# ends in two spaces, so it already
+							# is a hard break.
+							already = text[:position].endswith('  ')
+							paragraphs[-1]['pending'] = \
+								(i, None if already else position)
+						else:
+							# Blank line: paragraph separation
+							paragraphs[-1]['pending'] = None
+						paragraphs[-1]['line_has_content'] = False
+						position += 1
+					if parts[-1].strip():
+						content()
+			elif token[0] == END:
+				tag = token[1]
+				if tag == PARAGRAPH and paragraphs:
+					paragraphs.pop()
+					separator()
+				elif tag == BLOCK:
+					separator()
+				stack.pop()
+			else:
+				tag = token[0]
+				if tag == PARAGRAPH:
+					separator()
+					paragraphs.append({
+						'line_has_content': False,
+						'pending': None,
+					})
+				elif tag in content_tags and paragraphs \
+				and in_paragraph(stack):
+					content()
+				elif tag in separator_tags:
+					separator()
+				stack.append(tag)
+
+		if not insertions:
+			return tokens
+
+		tokens = list(tokens)
+		for i, positions in insertions.items():
+			text = tokens[i][1]
+			for position in sorted(positions, reverse=True):
+				text = text[:position] + '  ' + text[position:]
+			tokens[i] = (TEXT, text)
+		return tokens
 
 	def dump_indent(self, tag, attrib, strings):
 		if attrib and 'indent' in attrib:
