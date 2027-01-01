@@ -8,6 +8,7 @@ from gi.repository import GObject
 from gi.repository import Pango
 
 import logging
+import json
 import re
 
 import zim.datetimetz as datetime
@@ -69,9 +70,13 @@ class TaskStatusUIState(ConfigDefinition):
 	def check(self, value):
 		# Valid data is sequence of integers for the TASK_STATUS_* constants
 		if isinstance(value, str):
+			v_str = value.strip()
 			try:
-				value = [int(s) for s in value.split(',')]
-			except:
+				if v_str.startswith('[') and v_str.endswith(']'):
+					value = [int(v) for v in json.loads(v_str)]
+				else:
+					value = [int(s) for s in v_str.split(',')] if v_str else []
+			except Exception:
 				raise ValueError
 		else:
 			if not (
