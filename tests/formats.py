@@ -1308,6 +1308,136 @@ class TestMarkdownNativeFormat(tests.TestCase, TestFormatMixin):
 		self.assertIn('**bold**', result)
 		self.assertIn('*italic*', result)
 
+	def testDumperLineBreaks(self):
+		def dump(tree, option='hard', linker=True):
+			dumper = self.format.Dumper(
+				linker=StubLinker() if linker else None,
+				template_options={'line_breaks': option}
+			)
+			return ''.join(dumper.dump(tree))
+
+		builder = ParseTreeBuilder()
+		builder.start(FORMATTEDTEXT)
+		builder.append(HEADING, {'level': 1}, 'Head\n')
+		builder.append(PARAGRAPH, None,
+			'bla bla bla\n'
+			'bla bla bla\n'
+		)
+		builder.start(PARAGRAPH)
+		builder.append(VERBATIM, {}, 'code\ncode')
+		builder.text('\n')
+		builder.end(PARAGRAPH)
+		builder.end(FORMATTEDTEXT)
+		tree = builder.get_parsetree()
+
+		# Default output and native output are unchanged, even
+		# if the option is set without an export linker. The
+		# final newline of a paragraph is a separator, so with
+		# "hard" only the break between the two lines is marked
+		# and verbatim text is left alone.
+		self.assertEqual(dump(tree, 'default'),
+			'# Head\n'
+			'bla bla bla\n'
+			'bla bla bla\n'
+			'`code\ncode`\n'
+		)
+		self.assertEqual(dump(tree, 'hard', linker=False),
+			dump(tree, 'default'))
+		self.assertEqual(dump(tree, 'hard'),
+			'# Head\n'
+			'bla bla bla  \n'
+			'bla bla bla\n'
+			'`code\ncode`\n'
+		)
+
+		# The break after a formatted, link, image or verbatim
+		# element is a lone newline token, it still counts as a
+		# line break in the paragraph.
+		builder = ParseTreeBuilder()
+		builder.start(FORMATTEDTEXT)
+		for tag, attrib, text in (
+			(STRONG, {}, 'bold'),
+			(LINK, {'href': 'https://example.org'}, 'link'),
+			(IMAGE, {'src': './img.png', 'alt': 'img'}, None),
+			(VERBATIM, {}, 'code\ncode'),
+		):
+			builder.start(PARAGRAPH)
+			if text is None:
+				builder.start(tag, attrib)
+				builder.end(tag)
+			else:
+				builder.append(tag, attrib, text)
+			builder.text('\n')
+			builder.text('plain\n')
+			builder.end(PARAGRAPH)
+			builder.text('\n')
+		builder.end(FORMATTEDTEXT)
+		self.assertEqual(dump(builder.get_parsetree()),
+			'**bold**  \nplain\n'
+			'\n'
+			'[link](https://example.org)  \nplain\n'
+			'\n'
+			'![img](./img.png)  \nplain\n'
+			'\n'
+			'`code\ncode`  \nplain\n'
+			'\n'
+		)
+
+		# Paragraph boundaries, blank lines and list items are
+		# separators, they do not get trailing spaces.
+		builder = ParseTreeBuilder()
+		builder.start(FORMATTEDTEXT)
+		builder.append(PARAGRAPH, None, 'one\ntwo\n')
+		builder.text('\n')
+		builder.append(PARAGRAPH, None, 'three\n\nfour\n')
+		builder.start(PARAGRAPH)
+		builder.text('Intro:\n')
+		builder.start(BULLETLIST)
+		builder.append(LISTITEM, {'bullet': BULLET}, 'item 1\n')
+		builder.append(LISTITEM, {'bullet': BULLET}, 'item 2\n')
+		builder.end(BULLETLIST)
+		builder.end(PARAGRAPH)
+		builder.end(FORMATTEDTEXT)
+		self.assertEqual(dump(builder.get_parsetree()),
+			'one  \ntwo\n'
+			'\n'
+			'three\n'
+			'\n'
+			'four\n'
+			'Intro:\n'
+			'- item 1\n'
+			'- item 2\n'
+		)
+
+		# Formatting nested in a heading or table cell does not
+		# get trailing spaces either.
+		builder = ParseTreeBuilder()
+		builder.start(FORMATTEDTEXT)
+		builder.start(HEADING, {'level': 1})
+		builder.append(STRONG, {}, 'Head\n')
+		builder.end(HEADING)
+		builder.start(TABLE, {'aligns': 'left', 'wraps': '0'})
+		builder.start(HEADROW)
+		builder.start(HEADDATA)
+		builder.append(STRONG, {}, 'H\n')
+		builder.text('h2')
+		builder.end(HEADDATA)
+		builder.end(HEADROW)
+		builder.start(TABLEROW)
+		builder.start(TABLEDATA)
+		builder.append(STRONG, {}, 'A\n')
+		builder.text('a2')
+		builder.end(TABLEDATA)
+		builder.end(TABLEROW)
+		builder.end(TABLE)
+		builder.end(FORMATTEDTEXT)
+		result = dump(builder.get_parsetree())
+		self.assertIn('# **Head', result)
+		self.assertIn('| **H<br>**h2 |', result)
+		self.assertIn('| **A<br>**a2 |', result)
+		self.assertNotIn('  \n', result)
+		self.assertNotIn('  <br>', result)
+
 	def testDumperCheckboxes(self):
 		builder = ParseTreeBuilder()
 		builder.start(FORMATTEDTEXT)

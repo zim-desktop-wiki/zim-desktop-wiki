@@ -512,6 +512,34 @@ class TestTemplateOptions(tests.TestCase):
 		self.assertIn('\\section{Head1}', result) # this implies that document_type "article" was indeed used
 
 
+class TestMarkdownTemplateLineBreaks(tests.TestCase):
+
+	def runTest(self):
+		dir = self.setUpFolder(mock=tests.MOCK_ALWAYS_REAL)
+		template = dir.file('hard.markdown')
+		template.write(
+			"[% options.line_breaks = 'hard' %]"
+			"[% FOR page IN pages %][% page.body %][% END %]"
+		)
+		file = dir.file('export.md')
+		page = Path('Page')
+		exporter = build_page_exporter(file, 'markdown', template, page)
+
+		notebook = self.setUpNotebook(content={
+			'Page': '====== Page ======\n'
+				'\n'
+				'**bold**\n'
+				'plain\n'
+				'second\n'
+		})
+		selection = SinglePage(notebook, page)
+		exporter.export(selection)
+
+		result = file.read()
+		self.assertIn('**bold**  \nplain  \nsecond\n', result)
+		self.assertNotIn('second  \n', result)
+
+
 class TestExportFormat(object):
 
 	def runTest(self):
