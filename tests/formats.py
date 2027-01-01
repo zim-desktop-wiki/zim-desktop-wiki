@@ -1308,6 +1308,43 @@ class TestMarkdownNativeFormat(tests.TestCase, TestFormatMixin):
 		self.assertIn('**bold**', result)
 		self.assertIn('*italic*', result)
 
+	def testDumperLineBreaks(self):
+		builder = ParseTreeBuilder()
+		builder.start(FORMATTEDTEXT)
+		builder.append(HEADING, {'level': 1}, 'Head\n')
+		builder.append(PARAGRAPH, None,
+			'bla bla bla\n'
+			'bla bla bla\n'
+		)
+		builder.start(PARAGRAPH)
+		builder.append(VERBATIM, {}, 'code\ncode')
+		builder.text('\n')
+		builder.end(PARAGRAPH)
+		builder.end(FORMATTEDTEXT)
+		tree = builder.get_parsetree()
+
+		markdown = self.format.Dumper(
+			linker=StubLinker(),
+			template_options={'line_breaks': 'default'}
+		).dump(tree)
+		self.assertEqual(''.join(markdown),
+			'# Head\n'
+			'bla bla bla\n'
+			'bla bla bla\n'
+			'`code\ncode`\n'
+		)
+
+		markdown = self.format.Dumper(
+			linker=StubLinker(),
+			template_options={'line_breaks': 'hard'}
+		).dump(tree)
+		self.assertEqual(''.join(markdown),
+			'# Head\n'
+			'bla bla bla  \n'
+			'bla bla bla  \n'
+			'`code\ncode`\n'
+		)
+
 	def testDumperCheckboxes(self):
 		builder = ParseTreeBuilder()
 		builder.start(FORMATTEDTEXT)

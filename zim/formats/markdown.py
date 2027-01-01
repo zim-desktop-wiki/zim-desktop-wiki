@@ -20,6 +20,7 @@ from zim.parse.regexparser import Rule, RegexParser
 from zim.parse.links import is_url_link, match_url_link, is_wiki_link, url_link_re, is_path_re
 
 from zim.config import ConfigDict
+from zim.config.dicts import Choice
 
 from zim.formats import *
 from zim.formats.plain import Dumper as TextDumper
@@ -807,6 +808,10 @@ class Dumper(TextDumper):
 		SUPERSCRIPT: ('^', '^'),
 	}
 
+	TEMPLATE_OPTIONS = {
+		'line_breaks': Choice('default', ('default', 'hard')),
+	}
+
 	def __init__(self, linker=None, template_options=None):
 		super().__init__(linker, template_options)
 		self.set_native(not linker) # HACK use precense of linker to detect native mode
@@ -838,8 +843,19 @@ class Dumper(TextDumper):
 	def encode_text(self, tag, text):
 		if tag in (VERBATIM, VERBATIM_BLOCK):
 			return text
-		else:
-			return text.replace('*', '\\*')
+
+		text = text.replace('*', '\\*')
+
+		if self.template_options['line_breaks'] == 'hard' \
+		and tag not in (HEADING, HEADDATA, TABLEDATA) \
+		and not text.isspace():
+			# Two trailing spaces make a Markdown renderer keep
+			# a single line break instead of joining the lines.
+			# Whitespace-only text is paragraph separation, and
+			# headings and table cells cannot contain a break.
+			text = text.replace('\n', '  \n')
+
+		return text
 
 	def dump_indent(self, tag, attrib, strings):
 		if attrib and 'indent' in attrib:
