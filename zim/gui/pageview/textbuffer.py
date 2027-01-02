@@ -3010,11 +3010,18 @@ class TextBuffer(TextBufferFindMixin, Gtk.TextBuffer):
 	def copy_clipboard(self, clipboard, format='plain'):
 		'''Copy current selection to a clipboard
 
+		If there is no selection, the line at the cursor is copied instead.
+
 		@param clipboard: a L{Clipboard} object
 		@param format: a format name
 		'''
 		bounds = self.get_selection_bounds()
-		if bounds:
+		if not bounds:
+			line = self.get_insert_iter().get_line()
+			bounds = self.get_line_bounds(line)
+
+		start, end = bounds
+		if not start.equal(end):
 			tree = self.get_parsetree(bounds)
 			#~ print(">>>> SET", tree.tostring())
 			clipboard.set_parsetree(self.notebook, self.page, tree, format)

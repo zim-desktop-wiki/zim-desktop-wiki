@@ -3770,6 +3770,51 @@ class TestPageViewActions(tests.TestCase):
 		with tests.LoggingFilter('zim.gui.clipboard'):
 			self.assertIsNone(Clipboard.get_parsetree())
 
+	def testCopyWithoutSelection(self):
+		# Check that the regular copy action copies the line at the cursor
+		# when nothing is selected
+		pageView1Text = 'test 123\ntest 456\ntest 789\n'
+		pageview1 = setUpPageView(self.setUpNotebook(), pageView1Text)
+		pageview2 = setUpPageView(self.setUpNotebook())
+
+		buffer1 = pageview1.textview.get_buffer()
+		buffer2 = pageview2.textview.get_buffer()
+
+		buffer1.place_cursor(buffer1.get_iter_at_offset(12))
+		pageview1.copy()
+		pageview2.paste()
+		self.assertEqual(get_text(buffer2), 'test 456\n')
+
+		# Page, cursor and selection should not be changed by copying
+		self.assertEqual(get_text(buffer1), pageView1Text)
+		self.assertEqual(buffer1.get_insert_iter().get_offset(), 12)
+		self.assertFalse(buffer1.get_has_selection())
+
+		# With a selection only the selection is copied
+		buffer1.select_range(buffer1.get_iter_at_offset(0), buffer1.get_iter_at_offset(4))
+		pageview1.copy()
+		self.assertEqual(Clipboard.get_text(), 'test')
+
+		# Copying the empty line after the final "\n" keeps the clipboard as is
+		buffer1.place_cursor(buffer1.get_bounds()[-1])
+		pageview1.copy()
+		self.assertEqual(Clipboard.get_text(), 'test')
+
+	def testCopyWithoutSelectionUsesFormat(self):
+		# Check that the "copy_format" preference also applies when nothing
+		# is selected
+		pageview = setUpPageView(self.setUpNotebook(), 'some **bold** text\n')
+		buffer = pageview.textview.get_buffer()
+		buffer.place_cursor(buffer.get_iter_at_offset(2))
+
+		pageview.textview.preferences['copy_format'] = 'plain'
+		pageview.copy()
+		self.assertEqual(Clipboard.get_text(), 'some bold text\n')
+
+		pageview.textview.preferences['copy_format'] = 'zim-wiki'
+		pageview.copy()
+		self.assertEqual(Clipboard.get_text(), 'some **bold** text\n')
+
 	def testCutCurrentLine(self):
 		# Check that the current line, where the cursor is located, is cut and
 		# can be copied from one page to another via the cut current line feature.
