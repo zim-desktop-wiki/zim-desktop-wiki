@@ -46,6 +46,16 @@ The tag index has 3 views:
 When no tags are selected, you can switch between 1. and 2. via an option in the context menu ('Right click menu') called **Sort pages by tags**.
 Both views switch to 3. when you select tags in the tagcloud for filtering.
 
+==== Context menus ====
+Right click on the tag index to get these options:
+
+* **Sort pages by tags** switches between the views 1. and 2. described above. It is disabled while tags are selected in the tag cloud.
+* **Show full page name** shows the full name of each page, including its parents, instead of only the last part. This is useful when many pages have the same name, like the day pages of the [[Plugins:Journal|Journal]] plugin.
+
+Right click on the tag cloud to get this option:
+
+* **Sort alphabetically** sorts the tags by name. When it is off, tags are sorted by how often they are used.
+
 
 ===== Style =====
 
