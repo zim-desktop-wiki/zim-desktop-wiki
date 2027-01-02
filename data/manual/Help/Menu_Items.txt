@@ -77,7 +77,7 @@ Opposite of Undo. Only works if the page was not edited after the undo step. If 
 Cut selection and put it on the clipboard.
 
 **Copy <Ctrl><C>**
-Copy selection and put it on the clipboard.
+Copy selection and put it on the clipboard. If nothing is selected, the whole line is copied.
 
 **Paste <Ctrl><V>**
 Paste content from the clipboard.
